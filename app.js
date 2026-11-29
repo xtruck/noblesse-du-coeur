@@ -820,7 +820,7 @@ const BIBLIO = [
     ["axe2-fiches-pratiques", "Fiches pratiques", "Des fiches à appliquer tout de suite.", "2 Mo"],
     ["axe2-carnets-de-suivi", "Carnets de suivi", "Pour suivre ta progression pas à pas.", "2 Mo"]] },
 ];
-BIBLIO[0].video = ["video/module1.mp4", "video/module1.jpg", "Module 1 : la vidéo explicative"];
+BIBLIO[0].video = ["video/module1.mp4", "video/module1.jpg", "Module 1 : vidéo d’essai (version de test, non officielle)"];
 BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academy", intro: "Vivre en harmonie avec la nature : les 5 modules de la formation à l'écocitoyenneté.", docs: [
   ["ecocitoyennete-module-1", "Module 1 : L'art de l'écocitoyenneté", "Vivre en harmonie avec la nature.", "6 Mo"],
   ["ecocitoyennete-module-2", "Module 2 : L'art des gestes responsables", "Consommer, réduire et préserver.", "6 Mo"],
