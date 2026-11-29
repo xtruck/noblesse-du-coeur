@@ -78,6 +78,25 @@ function brancherSupports(quandVu, passerTest) {
   const t = $("#fin-test"); if (t) t.onclick = passerTest;
 }
 
+/* Vidéo en avant : elle démarre toute seule à l'ouverture du module. Le reste (PDF, téléchargement, auto-évaluation) apparaît à la fin de la vidéo. */
+function blocVideoUne(video, titre) {
+  return `<section class="video-une" aria-label="Vidéo du module">
+    <div class="video-cadre grand"><video id="la-video" controls autoplay playsinline preload="auto" poster="${video[1]}"><source src="${video[0]}" type="video/mp4"></video>
+      <button type="button" class="lancer-video" id="lancer-video" hidden aria-label="Lancer la vidéo"><span aria-hidden="true">▶</span><b>Lancer la vidéo</b></button>
+      <p class="mention">${esc(video[2] || "")}</p></div></section>`;
+}
+function brancherVideoUne(apres, dejaVu) {
+  const v = $("#la-video"), suite = $("#apres-video"), lancer = $("#lancer-video"); if (!v) return;
+  let fini = false;
+  const montrer = () => { if (fini) return; fini = true; apres(); if (suite) { suite.hidden = false; suite.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "start" }); } };
+  v.addEventListener("ended", montrer);
+  v.addEventListener("error", () => { if (suite) suite.hidden = false; });
+  lancer.onclick = () => { lancer.hidden = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); };
+  const r = v.play();                                   // le navigateur peut refuser le départ automatique avec le son : on propose alors un grand bouton
+  if (r && r.catch) r.catch(() => { lancer.hidden = false; });
+  v.addEventListener("play", () => { lancer.hidden = true; });
+}
+
 /* Module d'écocitoyenneté (BMT Green Academy) : couverture, PDF (lire / télécharger), vidéo quand elle existe ; l'auto-évaluation arrive bientôt. */
 function parcoursEco(n) {
   const c = BIBLIO.find(x => x.id === "eco").docs[n - 1], titre = c[1], court = titre.replace(/^Module \d+ : /, ""), video = VIDEO_MODULE["eco" + n];
@@ -118,14 +137,14 @@ function parcoursModule(m) {
   app().innerHTML = `<a class="saut" href="#contenu">Aller au parcours</a><div class="qjeu">
     <header class="qbar"><a class="qx" href="parcours.html?a=${esc(m.axeId)}" aria-label="Retour à l'axe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       <div class="qtitre"><b>${esc(court)}</b><span>${esc(m.axe)} · ${m.partie ? esc(m.partie.split(" : ")[0]) : "module " + rang + " sur " + mods.length}</span></div></header>
-    <main id="contenu" tabindex="-1" class="parcours-page"><div class="parcours entre">
+    <main id="contenu" tabindex="-1" class="parcours-page">${video ? `<h1 class="titre-video">${esc(court)}</h1>` + blocVideoUne(video, court) : ""}<div class="parcours entre" id="apres-video"${video && !vu[m.id] ? " hidden" : ""}>
       <figure class="affiche">${img.c ? `<img src="img/${img.c}.webp" width="640" height="960" alt="Affiche du module : ${esc(court)}">` : ""}
         <figcaption><a class="btn sec petit" href="parcours.html?a=${esc(m.axeId)}">Retour à l'${esc(m.axe.split(" · ")[0])}</a></figcaption></figure>
-      <div class="parcours-corps"><p class="qnum">Cours et auto-évaluation</p><h1>${esc(court)}</h1>
+      <div class="parcours-corps"><p class="qnum">Cours et auto-évaluation</p><h1${video ? ' class="sr-seul"' : ""}>${esc(court)}</h1>
         <p class="parcours-sous">${esc(m.axe)} · ${m.partie ? esc(m.partie.split(" : ")[0]) : "module " + rang + " sur " + mods.length}${best != null ? " · meilleur score : " + best + " %" : ""}</p>
         <ol class="chemin">
-          <li class="${vu[m.id] ? "fait" : ""}" id="e-cours"><span class="pastille">1</span><div><b>Suis le cours</b><span>Choisis comment : lire le PDF, le télécharger${video ? " ou regarder la vidéo" : ""}. ${img.doc ? "Le document « Préserver sa vie » est le support de ce module." : `Le cours de l'${esc(m.axe.split(" · ")[0])} : repère le ${esc(m.titre.split(" · ")[0].toLowerCase())}.`} Termine-le avant l'auto-évaluation.</span>
-            ${blocSupports(cours[0], cours[3], video, '<button type="button" class="btn or" id="fin-test">Passer au test</button>')}</div></li>
+          <li class="${vu[m.id] ? "fait" : ""}" id="e-cours"><span class="pastille">1</span><div><b>${video ? "Le cours en PDF" : "Suis le cours"}</b><span>${video ? "Après la vidéo, lis le PDF ou télécharge-le. " : "Choisis comment : lire le PDF ou le télécharger. "}${img.doc ? "Le document « Préserver sa vie » est le support de ce module." : `Le cours de l'${esc(m.axe.split(" · ")[0])} : repère le ${esc(m.titre.split(" · ")[0].toLowerCase())}.`} Termine-le avant l'auto-évaluation.</span>
+            ${blocSupports(cours[0], cours[3], null, "")}</div></li>
           ${img.f ? `<li><span class="pastille">2</span><div><b>Consulte la fiche du module</b><span>L'essentiel en images : objectifs, points clés, actions pratiques.</span></div></li>` : ""}
           <li><span class="pastille">${img.f ? 3 : 2}</span><div><button type="button" class="btn or petit" id="aller" aria-describedby="aide-aller" ${vu[m.id] ? "" : "disabled"}>Commencer l'auto-évaluation</button>
             <span class="info-eval">${NB_QUESTIONS_QUIZ} questions · ta note et la correction s'affichent à la fin ; il faut ${SEUIL_QUIZ} % pour passer au module suivant. <em id="aide-aller">${vu[m.id] ? "" : "Ouvre d'abord le cours (étape 1)."}</em></span></div></li></ol>
@@ -133,7 +152,8 @@ function parcoursModule(m) {
       </div></div></main></div>`;
   const aller = $("#aller"), debloquer = () => { const v = store.get("ndc_parcours", {}); v[m.id] = Date.now(); store.set("ndc_parcours", v); aller.disabled = false; $("#aide-aller").textContent = ""; $("#e-cours").classList.add("fait"); };
   aller.onclick = () => { scrollTo(0, 0); jouerQuestions(m); };
-  brancherSupports(debloquer, () => { debloquer(); aller.click(); });   // même page : le cours et l'auto-évaluation ne se séparent pas
+  brancherSupports(debloquer, () => { debloquer(); aller.click(); });
+  if (video) brancherVideoUne(debloquer);   // même page : le cours et l'auto-évaluation ne se séparent pas
   UIok();
 }
 

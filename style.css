@@ -839,3 +839,14 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .fin-video .actions{justify-content:center;margin:6px 0 0}
 .fin-video .rejouer{background:none;border:0;color:#f3e6bf;text-decoration:underline;cursor:pointer;font:inherit}
 .test-bientot{display:inline-block;padding:8px 14px;border:1px dashed var(--or);border-radius:20px;color:var(--or-texte);font-weight:700;font-size:14px}
+
+/* Module avec vidéo : la vidéo est en tête, elle démarre seule ; le reste s'affiche à la fin */
+.parcours-page .titre-video{font:500 clamp(24px,4vw,38px)/1.15 var(--serif);color:var(--vert);margin:18px auto 12px;max-width:1000px;padding:0 16px}
+.video-une{max-width:1000px;margin:0 auto 26px;padding:0 16px}
+.video-cadre.grand{margin-top:0}
+.video-cadre.grand video{max-height:76vh}
+.lancer-video{position:absolute;inset:0 0 34px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;background:rgba(10,36,24,.55);color:#fff;font:inherit}
+.lancer-video[hidden]{display:none}
+.lancer-video span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--or);color:#14301f;font-size:32px;padding-left:6px}
+.lancer-video b{font-size:18px}
+#apres-video[hidden]{display:none}
