@@ -6,8 +6,9 @@
 /* Tout inscrit peut suivre le parcours ; sans inscription, on est renvoyé vers l'inscription. */
 function renderParcours() {
   if (!profil()) { location.replace("commencer.html"); return; }
-  const q = new URLSearchParams(location.search), m = tousModules().find(x => x.id === q.get("m")), a = q.get("a");
-  if (m) parcoursModule(m);
+  const q = new URLSearchParams(location.search), m = tousModules().find(x => x.id === q.get("m")), a = q.get("a"), e = +q.get("e");
+  if (e >= 1 && e <= ECO_MODULES.length) parcoursEco(e);
+  else if (m) parcoursModule(m);
   else if (typeof QUIZ !== "undefined" && QUIZ.some(x => x.id === a)) pageAxe(a);
   else location.replace("espace.html");
 }
@@ -52,12 +53,60 @@ async function envoyerScore(m, bon, total, pct) {
   z.textContent = res.ok ? "Résultat transmis à l'équipe." : "Résultat non transmis (réseau). Ton score reste noté sur cet appareil.";
 }
 
+/* Supports d'un module : lire le PDF, le télécharger, ou regarder la vidéo (quand elle existe).
+   À la fin de la vidéo : télécharger le PDF ou passer directement au test. */
+function blocSupports(pdf, taille, video, finTest) {
+  const lien = "pdf/cours/" + pdf + ".pdf";
+  return `<div class="choix-cours">
+    <a class="btn sec petit" id="ouvrir-cours" href="${lien}" target="_blank" rel="noopener">Lire le PDF (${taille})<span class="sr-seul"> (nouvel onglet)</span></a>
+    <a class="btn sec petit" id="telecharger-cours" href="${lien}" download>Télécharger le PDF</a>
+    ${video ? '<button type="button" class="btn or petit" id="voir-video">Regarder la vidéo</button>' : ""}</div>
+    ${video ? `<div class="video-cadre" id="cadre-video" hidden><video id="la-video" controls preload="none" playsinline poster="${video[1]}"><source src="${video[0]}" type="video/mp4"></video>
+      <div class="fin-video" id="fin-video" hidden><b>Vidéo terminée</b><p>Veux-tu télécharger le PDF ou passer directement au test ?</p>
+        <div class="actions"><a class="btn sec" id="fin-pdf" href="${lien}" download>Télécharger le PDF</a>${finTest}</div>
+        <button type="button" class="rejouer" id="rejouer">Revoir la vidéo</button></div>
+      <p class="mention">${esc(video[2] || "")}</p></div>` : ""}`;
+}
+function brancherSupports(quandVu, passerTest) {
+  ["ouvrir-cours", "telecharger-cours", "fin-pdf"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("click", quandVu); });
+  const bv = $("#voir-video"); if (!bv) return;
+  const cadre = $("#cadre-video"), v = $("#la-video"), fin = $("#fin-video");
+  bv.onclick = () => { cadre.hidden = false; v.preload = "auto"; cadre.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "center" }); const r = v.play(); if (r && r.catch) r.catch(() => {}); };
+  v.addEventListener("play", () => { fin.hidden = true; });
+  v.addEventListener("ended", () => { quandVu(); fin.hidden = false; });
+  $("#rejouer").onclick = () => { fin.hidden = true; v.currentTime = 0; const r = v.play(); if (r && r.catch) r.catch(() => {}); };
+  const t = $("#fin-test"); if (t) t.onclick = passerTest;
+}
+
+/* Module d'écocitoyenneté (BMT Green Academy) : couverture, PDF (lire / télécharger), vidéo quand elle existe ; l'auto-évaluation arrive bientôt. */
+function parcoursEco(n) {
+  const c = BIBLIO.find(x => x.id === "eco").docs[n - 1], titre = c[1], court = titre.replace(/^Module \d+ : /, ""), video = VIDEO_MODULE["eco" + n];
+  document.title = titre + " — Écocitoyenneté — La Noblesse du Cœur";
+  const prec = n > 1 ? `<a class="btn sec petit" href="parcours.html?e=${n - 1}">Module précédent</a>` : "", suiv = n < ECO_MODULES.length ? `<a class="btn sec petit" href="parcours.html?e=${n + 1}">Module suivant</a>` : "";
+  app().innerHTML = `<a class="saut" href="#contenu">Aller au module</a><div class="qjeu">
+    <header class="qbar"><a class="qx" href="bibliotheque.html" aria-label="Retour à la bibliothèque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      <div class="qtitre"><b>${esc(court)}</b><span>Écocitoyenneté · module ${n} sur ${ECO_MODULES.length}</span></div></header>
+    <main id="contenu" tabindex="-1" class="parcours-page"><div class="parcours entre">
+      <figure class="affiche"><img src="img/couv-ecocitoyennete-module-${n}.webp" width="640" height="854" alt="Affiche du module : ${esc(court)}">
+        <figcaption><a class="btn sec petit" href="bibliotheque.html">Retour à la bibliothèque</a></figcaption></figure>
+      <div class="parcours-corps"><p class="qnum">Écocitoyenneté · BMT Green Academy</p><h1>${esc(court)}</h1>
+        <p class="parcours-sous">${esc(c[2])} · module ${n} sur ${ECO_MODULES.length}</p>
+        <ol class="chemin">
+          <li id="e-cours"><span class="pastille">1</span><div><b>Suis le cours</b><span>Choisis comment : lire le PDF, le télécharger${video ? " ou regarder la vidéo" : ""}.${video ? "" : " La vidéo de ce module arrive bientôt."}</span>
+            ${blocSupports(c[0], c[3], video, '<span class="test-bientot">Test bientôt disponible</span>')}</div></li>
+          <li><span class="pastille">2</span><div><b>Auto-évaluation</b><span>Le test de ce module arrive bientôt.</span> <span class="test-bientot">Bientôt disponible</span></div></li></ol>
+        <div class="actions" style="margin-top:18px">${prec}${suiv}</div>
+      </div></div></main></div>`;
+  brancherSupports(() => {}, () => {});
+  UIok();
+}
+
 /* Un module = le cours (affiche, PDF, fiche) PUIS son auto-évaluation, dans la même page : les deux ne se séparent pas.
    Le bouton de l'auto-évaluation s'ouvre quand le cours a été ouvert (ou si le module a déjà été suivi). */
 function parcoursModule(m) {
   document.title = m.titre + " — Cours et auto-évaluation — La Noblesse du Cœur";
   const mods = tousModules().filter(x => x.axeId === m.axeId), rang = mods.findIndex(x => x.id === m.id) + 1, vu = store.get("ndc_parcours", {});
-  const img = IMG_MODULE[m.id] || {}, cours = coursModule(m), court = m.titre.replace(/^Module \d+ · /, "");
+  const img = IMG_MODULE[m.id] || {}, cours = coursModule(m), video = VIDEO_MODULE[m.id], court = m.titre.replace(/^Module \d+ · /, "");
   if (axeVerrouille(m.axeId)) { ecranAxe2Verrouille(); return; }
   const best = store.get("ndc_quiz", {})[m.id], prec = mods[rang - 2];
   if (prec && !moduleValide(store.get("ndc_quiz", {}) || {}, prec)) {            // un module ne s'ouvre que lorsque le précédent est validé
@@ -75,16 +124,16 @@ function parcoursModule(m) {
       <div class="parcours-corps"><p class="qnum">Cours et auto-évaluation</p><h1>${esc(court)}</h1>
         <p class="parcours-sous">${esc(m.axe)} · ${m.partie ? esc(m.partie.split(" : ")[0]) : "module " + rang + " sur " + mods.length}${best != null ? " · meilleur score : " + best + " %" : ""}</p>
         <ol class="chemin">
-          <li class="${vu[m.id] ? "fait" : ""}" id="e-cours"><span class="pastille">1</span><div><b>Lis le cours</b><span>${img.doc ? "Le document « Préserver sa vie » s'ouvre en PDF. Lis-le en entier avant l'auto-évaluation." : `Le cours de l'${esc(m.axe.split(" · ")[0])} s'ouvre en PDF. Repère le ${esc(m.titre.split(" · ")[0].toLowerCase())}.`}</span>
-            <a class="btn sec petit" id="ouvrir-cours" href="pdf/cours/${cours[0]}.pdf" target="_blank" rel="noopener">Ouvrir le cours (PDF, ${cours[3]})<span class="sr-seul"> (nouvel onglet)</span></a></div></li>
+          <li class="${vu[m.id] ? "fait" : ""}" id="e-cours"><span class="pastille">1</span><div><b>Suis le cours</b><span>Choisis comment : lire le PDF, le télécharger${video ? " ou regarder la vidéo" : ""}. ${img.doc ? "Le document « Préserver sa vie » est le support de ce module." : `Le cours de l'${esc(m.axe.split(" · ")[0])} : repère le ${esc(m.titre.split(" · ")[0].toLowerCase())}.`} Termine-le avant l'auto-évaluation.</span>
+            ${blocSupports(cours[0], cours[3], video, '<button type="button" class="btn or" id="fin-test">Passer au test</button>')}</div></li>
           ${img.f ? `<li><span class="pastille">2</span><div><b>Consulte la fiche du module</b><span>L'essentiel en images : objectifs, points clés, actions pratiques.</span></div></li>` : ""}
           <li><span class="pastille">${img.f ? 3 : 2}</span><div><button type="button" class="btn or petit" id="aller" aria-describedby="aide-aller" ${vu[m.id] ? "" : "disabled"}>Commencer l'auto-évaluation</button>
             <span class="info-eval">${NB_QUESTIONS_QUIZ} questions · ta note et la correction s'affichent à la fin ; il faut ${SEUIL_QUIZ} % pour passer au module suivant. <em id="aide-aller">${vu[m.id] ? "" : "Ouvre d'abord le cours (étape 1)."}</em></span></div></li></ol>
         ${img.f ? `<div class="fiches" aria-label="Fiche du module">${img.f.map((f, k) => `<a href="img/${f}.webp" target="_blank" rel="noopener"><img src="img/${f}.webp" width="720" height="1080" loading="lazy" alt="Fiche du module, page ${k + 1}"></a>`).join("")}</div>` : ""}
       </div></div></main></div>`;
   const aller = $("#aller"), debloquer = () => { const v = store.get("ndc_parcours", {}); v[m.id] = Date.now(); store.set("ndc_parcours", v); aller.disabled = false; $("#aide-aller").textContent = ""; $("#e-cours").classList.add("fait"); };
-  $("#ouvrir-cours").addEventListener("click", debloquer);
-  aller.onclick = () => { scrollTo(0, 0); jouerQuestions(m); };   // même page : le cours et l'auto-évaluation ne se séparent pas
+  aller.onclick = () => { scrollTo(0, 0); jouerQuestions(m); };
+  brancherSupports(debloquer, () => { debloquer(); aller.click(); });   // même page : le cours et l'auto-évaluation ne se séparent pas
   UIok();
 }
 

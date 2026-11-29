@@ -821,3 +821,21 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.accompli,.medaille,.medaille .rayons{animation:none}}
 .accompli .btn.sec{background:rgba(255,255,255,.14);color:#fff;border:2px solid var(--or-clair);box-shadow:none}
+
+/* Couvertures dans la bibliothèque */
+.item .couv{flex:none;width:58px;height:82px;border-radius:6px;overflow:hidden;background:var(--or-pale);box-shadow:0 2px 8px rgba(20,71,47,.18)}
+.item .couv img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.item .couv{width:50px;height:71px}}
+/* Choix du support d'un module : lire, télécharger, regarder la vidéo */
+.choix-cours{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choix-cours .btn{flex:0 1 auto}
+.video-cadre{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 6px 22px rgba(0,0,0,.22)}
+.video-cadre video{display:block;width:100%;max-height:70vh;background:#000}
+.video-cadre .mention{margin:0;padding:8px 12px;background:#0d2f20;color:#f3e6bf;font-size:13px}
+.fin-video{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:rgba(10,36,24,.93);color:#fff}
+.fin-video[hidden]{display:none}
+.fin-video b{font:600 clamp(20px,4vw,28px) var(--serif,Fraunces,serif)}
+.fin-video p{margin:0;color:#f3e6bf}
+.fin-video .actions{justify-content:center;margin:6px 0 0}
+.fin-video .rejouer{background:none;border:0;color:#f3e6bf;text-decoration:underline;cursor:pointer;font:inherit}
+.test-bientot{display:inline-block;padding:8px 14px;border:1px dashed var(--or);border-radius:20px;color:var(--or-texte);font-weight:700;font-size:14px}

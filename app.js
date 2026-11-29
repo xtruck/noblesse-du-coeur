@@ -820,13 +820,15 @@ const BIBLIO = [
     ["axe2-fiches-pratiques", "Fiches pratiques", "Des fiches à appliquer tout de suite.", "2 Mo"],
     ["axe2-carnets-de-suivi", "Carnets de suivi", "Pour suivre ta progression pas à pas.", "2 Mo"]] },
 ];
-BIBLIO[0].video = ["video/module1.mp4", "video/module1.jpg", "Module 1 : vidéo d’essai (version de test, non officielle)"];
+/* Vidéos des modules : [fichier, affiche, mention]. Elles s'ouvrent dans la page du module (parcours.html), avec le PDF et le test. */
+const VIDEO_MODULE = { a1m1: ["video/module1.mp4", "video/module1.jpg", "Vidéo d’essai (version de test, non officielle)"] };
+const ECO_MODULES = [1, 2, 3, 4, 5].map(n => ({ n, id: "eco" + n, pdf: "ecocitoyennete-module-" + n, couv: "couv-ecocitoyennete-module-" + n }));
 BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academy", intro: "Vivre en harmonie avec la nature : les 5 modules de la formation à l'écocitoyenneté.", docs: [
-  ["ecocitoyennete-module-1", "Module 1 : L'art de l'écocitoyenneté", "Vivre en harmonie avec la nature.", "6 Mo"],
-  ["ecocitoyennete-module-2", "Module 2 : L'art des gestes responsables", "Consommer, réduire et préserver.", "6 Mo"],
-  ["ecocitoyennete-module-3", "Module 3 : L'art de respecter le vivant", "Biodiversité, nature et équilibre écologique.", "6 Mo"],
-  ["ecocitoyennete-module-4", "Module 4 : L'art d'agir pour un environnement sain", "Propreté, déchets et créativité écologique.", "6 Mo"],
-  ["ecocitoyennete-module-5", "Module 5 : L'art de l'engagement écocitoyen", "Devenir acteur du changement.", "6 Mo"]] });
+  ["ecocitoyennete-module-1", "Module 1 : L'art de l'écocitoyenneté", "Vivre en harmonie avec la nature.", "8 Mo"],
+  ["ecocitoyennete-module-2", "Module 2 : L'art des gestes responsables", "Consommer, réduire et préserver.", "8 Mo"],
+  ["ecocitoyennete-module-3", "Module 3 : L'art de respecter le vivant", "Biodiversité, nature et équilibre écologique.", "8 Mo"],
+  ["ecocitoyennete-module-4", "Module 4 : L'art d'agir pour un environnement sain", "Propreté, déchets et créativité écologique.", "8 Mo"],
+  ["ecocitoyennete-module-5", "Module 5 : L'art de l'engagement écocitoyen", "Devenir acteur du changement.", "8 Mo"]] });
 const coursAxe = id => (BIBLIO.find(c => c.id === id) || BIBLIO[0]).docs[0];
 const coursModule = m => { const i = IMG_MODULE[m.id] || {}; return i.doc ? [i.doc, "Sensibilisation : Préserver sa vie", "", i.taille] : coursAxe(m.axeId); };   // le PDF propre au module, sinon le cours de l'axe
 function renderBibliotheque() {
@@ -834,10 +836,10 @@ function renderBibliotheque() {
   if (!p) { location.replace("commencer.html"); return; }
   document.title = "Bibliothèque — La Noblesse du Cœur";
   app().innerHTML = header() + `<section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">Bibliothèque</span><h1>Cours, guides et <em>fiches</em></h1>
-    <p>Tous les documents du programme, en PDF. Ouvre-les quand tu veux, à ton rythme. Les cours sont aussi proposés module par module, avec leur auto-évaluation, dans chaque axe.</p></div></div></section>
+    <p>Tous les documents du programme, avec leur couverture. Ouvre-les quand tu veux, à ton rythme. Les cours sont aussi proposés module par module (PDF, vidéo quand elle existe, puis auto-évaluation), dans chaque axe. Les modules d'écocitoyenneté s'ouvrent d'un seul toucher.</p></div></div></section>
   <main class="wrap" id="contenu" tabindex="-1">
     ${BIBLIO.map(c => `<section class="axe"><h2 class="axe-t">${esc(c.axe)}${c.libre ? "" : `<small><a class="lien-cours" href="parcours.html?a=${c.id}">Aller aux modules</a></small>`}</h2><p class="help" style="margin:-6px 0 12px">${esc(c.intro)}</p>
-      <div class="liste">${c.docs.map(([f, t, d, taille]) => `<a class="item" href="pdf/cours/${f}.pdf" target="_blank" rel="noopener"><span class="vignette pdf" aria-hidden="true"><b>PDF</b></span><span class="txt"><b>${esc(t)}</b><span>${esc(d)} · ${taille}</span></span><span class="chev" aria-hidden="true"></span></a>`).join("")}</div>${c.video ? `<figure style="margin:16px 0 4px"><video controls preload="metadata" playsinline poster="${c.video[1]}" style="width:100%;border-radius:12px;background:#000"><source src="${c.video[0]}" type="video/mp4"></video><figcaption class="help" style="margin-top:6px">${esc(c.video[2])}</figcaption></figure>` : ""}</section>`).join("")}
+      <div class="liste">${c.docs.map(([f, t, d, taille]) => `<a class="item" ${/^ecocitoyennete-module-(\d)$/.test(f) ? `href="parcours.html?e=${f.slice(-1)}"` : `href="pdf/cours/${f}.pdf" target="_blank" rel="noopener"`}><span class="couv" aria-hidden="true"><img src="img/couv-${f}.webp" width="58" height="82" loading="lazy" alt=""></span><span class="txt"><b>${esc(t)}</b><span>${esc(d)} · ${taille}</span></span><span class="chev" aria-hidden="true"></span></a>`).join("")}</div>${c.video ? `<figure style="margin:16px 0 4px"><video controls preload="metadata" playsinline poster="${c.video[1]}" style="width:100%;border-radius:12px;background:#000"><source src="${c.video[0]}" type="video/mp4"></video><figcaption class="help" style="margin-top:6px">${esc(c.video[2])}</figcaption></figure>` : ""}</section>`).join("")}
     <p class="help" style="margin-top:22px">Les fichiers sont volumineux : sur téléphone, télécharge-les une fois avec le wifi si tu peux.</p>
     <div class="actions"><a class="btn" href="espace.html">Retour à mon espace</a></div></main>` + FOOT;
   UIok();
