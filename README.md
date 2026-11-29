@@ -14,3 +14,4 @@ Site de saisie des supports du programme « La Noblesse du Cœur » (BMT Green A
 - Le site publié sur GitHub Pages ne contient ni `backend/` ni `tests/` (voir `.github/workflows/pages.yml`).
 - Les calculs du tableau de bord sont testés : `node --test tests/calculer.test.js` (lancé aussi automatiquement sur GitHub).
 - Après chaque modification de `backend/Code.gs` : recoller le fichier dans Apps Script puis **Déployer → Gérer les déploiements → Nouvelle version**.
+
