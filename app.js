@@ -408,7 +408,7 @@ async function dessinerCertificat(cv, d) {
      « multiply » : l'encre bleue se pose sur le certificat comme un vrai tampon (le fond blanc du tampon disparaît). */
   const tamponner = (img, x, y, larg, angle) => { const h = larg * img.height / img.width; g.save(); g.globalCompositeOperation = "multiply"; g.translate(x, y); g.rotate(angle); g.drawImage(img, -larg / 2, -h / 2, larg, h); g.restore(); };
   tamponner(tBmt, 1290, 1420, 300, 0.1);
-  tamponner(tOng, 2360, 1270, 420, -0.14);
+  tamponner(tOng, 2370, 1130, 420, -0.14);
   return cv;
 }
 
