@@ -850,3 +850,8 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .lancer-video span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--or);color:#14301f;font-size:32px;padding-left:6px}
 .lancer-video b{font-size:18px}
 #apres-video[hidden]{display:none}
+
+.affiche-une{margin:0 auto 18px;max-width:340px;text-align:center}
+.affiche-une img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 8px 26px rgba(20,71,47,.25)}
+.affiche-une figcaption{margin-top:10px}
+.parcours.sans-affiche{display:block;max-width:760px;margin:0 auto}

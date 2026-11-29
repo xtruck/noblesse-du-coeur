@@ -391,7 +391,7 @@ function chargerPoliceManuscrite() {
 const chargerImage = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 
 async function dessinerCertificat(cv, d) {
-  const [modele] = await Promise.all([chargerImage("img/certificat.jpg"), chargerPoliceManuscrite()]);
+  const [modele, , tOng, tBmt] = await Promise.all([chargerImage("img/certificat.jpg"), chargerPoliceManuscrite(), chargerImage("img/tampon-ong.webp"), chargerImage("img/tampon-bmt.webp")]);
   cv.width = CERT_W; cv.height = CERT_H;
   const g = cv.getContext("2d");
   g.drawImage(modele, 0, 0, CERT_W, CERT_H);
@@ -402,8 +402,13 @@ async function dessinerCertificat(cv, d) {
     g.save(); g.translate(x, y); g.rotate(angle); g.fillText(txt, 0, 0); g.restore();
   };
   if (d.nom) ecrire(d.nom, 1450, 694, 195, 1130, -0.012);                                    // le nom, en grand, sur la ligne
-  if (d.numero) ecrire("N° " + d.numero, 1180, 1358, 56, 520, -0.01);                        // matricule, entre le logo BMT et la signature
+  if (d.numero) ecrire("N° " + d.numero, 1000, 1372, 52, 300, -0.01);                        // matricule, entre le logo BMT et la signature
   if (d.date) { g.textAlign = "left"; ecrire(d.date, 1850, 1342, 54, 430, -0.012); g.textAlign = "center"; }                                   // date, sur les pointillés de « Fait à Abidjan, le »
+  /* tampons signés de BMT Green Academy et de l'ONG Lueur d'Espoir : de la taille des logos, posés près de la signature.
+     « multiply » : l'encre bleue se pose sur le certificat comme un vrai tampon (le fond blanc du tampon disparaît). */
+  const tamponner = (img, x, y, larg, angle) => { const h = larg * img.height / img.width; g.save(); g.globalCompositeOperation = "multiply"; g.translate(x, y); g.rotate(angle); g.drawImage(img, -larg / 2, -h / 2, larg, h); g.restore(); };
+  tamponner(tBmt, 1290, 1420, 300, 0.1);
+  tamponner(tOng, 2360, 1270, 420, -0.14);
   return cv;
 }
 

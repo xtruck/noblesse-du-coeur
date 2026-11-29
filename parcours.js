@@ -92,6 +92,7 @@ function brancherVideoUne(apres, dejaVu) {
   v.addEventListener("ended", montrer);
   v.addEventListener("error", () => { if (suite) suite.hidden = false; });
   lancer.onclick = () => { lancer.hidden = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); };
+  setTimeout(() => { if (!fini && !v.paused) v.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "center" }); }, 1800);   // l'affiche se voit d'abord, puis l'écran descend sur la vidéo
   const r = v.play();                                   // le navigateur peut refuser le départ automatique avec le son : on propose alors un grand bouton
   if (r && r.catch) r.catch(() => { lancer.hidden = false; });
   v.addEventListener("play", () => { lancer.hidden = true; });
@@ -137,9 +138,9 @@ function parcoursModule(m) {
   app().innerHTML = `<a class="saut" href="#contenu">Aller au parcours</a><div class="qjeu">
     <header class="qbar"><a class="qx" href="parcours.html?a=${esc(m.axeId)}" aria-label="Retour à l'axe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       <div class="qtitre"><b>${esc(court)}</b><span>${esc(m.axe)} · ${m.partie ? esc(m.partie.split(" : ")[0]) : "module " + rang + " sur " + mods.length}</span></div></header>
-    <main id="contenu" tabindex="-1" class="parcours-page">${video ? `<h1 class="titre-video">${esc(court)}</h1>` + blocVideoUne(video, court) : ""}<div class="parcours entre" id="apres-video"${video && !vu[m.id] ? " hidden" : ""}>
-      <figure class="affiche">${img.c ? `<img src="img/${img.c}.webp" width="640" height="960" alt="Affiche du module : ${esc(court)}">` : ""}
-        <figcaption><a class="btn sec petit" href="parcours.html?a=${esc(m.axeId)}">Retour à l'${esc(m.axe.split(" · ")[0])}</a></figcaption></figure>
+    <main id="contenu" tabindex="-1" class="parcours-page">${video ? `<h1 class="titre-video">${esc(court)}</h1><figure class="affiche-une">${img.c ? `<img src="img/${img.c}.webp" width="640" height="960" alt="Affiche du module : ${esc(court)}">` : ""}<figcaption><a class="btn sec petit" href="parcours.html?a=${esc(m.axeId)}">Retour à l'${esc(m.axe.split(" · ")[0])}</a></figcaption></figure>` + blocVideoUne(video, court) : ""}<div class="parcours entre${video ? " sans-affiche" : ""}" id="apres-video"${video && !vu[m.id] ? " hidden" : ""}>
+      ${video ? "" : `<figure class="affiche">${img.c ? `<img src="img/${img.c}.webp" width="640" height="960" alt="Affiche du module : ${esc(court)}">` : ""}
+        <figcaption><a class="btn sec petit" href="parcours.html?a=${esc(m.axeId)}">Retour à l'${esc(m.axe.split(" · ")[0])}</a></figcaption></figure>`}
       <div class="parcours-corps"><p class="qnum">Cours et auto-évaluation</p><h1${video ? ' class="sr-seul"' : ""}>${esc(court)}</h1>
         <p class="parcours-sous">${esc(m.axe)} · ${m.partie ? esc(m.partie.split(" : ")[0]) : "module " + rang + " sur " + mods.length}${best != null ? " · meilleur score : " + best + " %" : ""}</p>
         <ol class="chemin">
