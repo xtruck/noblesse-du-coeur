@@ -445,19 +445,40 @@ async function boutonsTelechargement(cv, nom, apres) {
 }
 const BOUTONS_CERT = `<div class="actions"><button class="btn or" id="dl-pdf" type="button">Télécharger en PDF</button><button class="btn" id="dl-png" type="button">Télécharger l'image (PNG)</button><button class="btn sec" id="dl-imp" type="button">Imprimer</button></div>`;
 
+/* Distinction d'excellence écocitoyenne : le nom sur la ligne « Décernée à », la date après « Fait à Abidjan, le ». */
+async function dessinerCertificatEco(cv, d) {
+  const [modele] = await Promise.all([chargerImage("img/certificat-excellence-modele.jpg"), chargerPoliceManuscrite()]);
+  const E = 2;                                                       // le modèle fait 1080 × 720 : dessiné au double
+  cv.width = 1080 * E; cv.height = 720 * E;
+  const g = cv.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(modele, 0, 0, cv.width, cv.height);
+  g.fillStyle = "#18244f"; g.textBaseline = "alphabetic";
+  const ecrire = (txt, x, y, taille, largeurMax, alignement) => {
+    let t = taille; g.textAlign = alignement; g.font = `700 ${t * E}px ${CERT_POLICE}`;
+    while (g.measureText(txt).width > largeurMax * E && t > 14) { t -= 1; g.font = `700 ${t * E}px ${CERT_POLICE}`; }
+    g.fillText(txt, x * E, y * E);
+  };
+  if (d.nom) ecrire(d.nom, 612, 401, 42, 440, "center");
+  if (d.date) ecrire(d.date, 478, 512, 22, 240, "left");
+  if (d.numero) ecrire("N° " + d.numero, 538, 548, 17, 260, "center");
+  return cv;
+}
+
 function renderCertificat() {
-  document.title = "Certificat d'Ambassadeur — La Noblesse du Cœur";
-  const p = new URLSearchParams(location.search);
-  if (p.get("moi")) { certificatEleve(); return; }
+  const p = new URLSearchParams(location.search), eco = !!p.get("eco");
+  const nomCert = eco ? "Distinction d'excellence écocitoyenne" : "Certificat d'Ambassadeur";
+  document.title = nomCert + " — La Noblesse du Cœur";
+  if (p.get("moi")) { eco ? certificatEco() : certificatEleve(); return; }
   const aujourdhui = dateLongue(new Date().toISOString());
-  app().innerHTML = `<div class="noprint">${header("equipe")}<main class="wrap" id="contenu" tabindex="-1"><h2 class="sec">Certificat d'Ambassadeur</h2>
+  app().innerHTML = `<div class="noprint">${header("equipe")}<main class="wrap" id="contenu" tabindex="-1"><h2 class="sec">${nomCert}</h2>
     <div class="bloc" style="margin-top:12px"><div class="row"><div class="fld half"><label for="cn">Nom et prénoms</label><input id="cn" type="text" value="${esc(p.get("nom") || "")}"></div>
     <div class="fld half"><label for="cm">Matricule</label><input id="cm" type="text" value="${esc(p.get("num") || "")}"></div>
     <div class="fld half"><label for="cd">Date</label><input id="cd" type="text" value="${esc(p.get("date") || aujourdhui)}"></div></div>
     ${BOUTONS_CERT}<p class="help">Impression : orientation paysage, marges « aucune ».</p></div></main></div>
     <div class="cert"><canvas id="cv" role="img" aria-label="Aperçu du certificat"></canvas></div><div class="noprint">${FOOT}</div>`;
   const cv = $("#cv"); let en = 0;
-  const maj = () => { const n = ++en; setTimeout(() => { if (n === en) dessinerCertificat(cv, { nom: $("#cn").value.trim(), numero: $("#cm").value.trim(), date: $("#cd").value.trim() }); }, 180); };
+  const maj = () => { const n = ++en; setTimeout(() => { if (n === en) (eco ? dessinerCertificatEco : dessinerCertificat)(cv, { nom: $("#cn").value.trim(), numero: $("#cm").value.trim(), date: $("#cd").value.trim() }); }, 180); };
   $("#cn").oninput = $("#cm").oninput = $("#cd").oninput = maj; maj();
   boutonsTelechargement(cv, p.get("nom") || "ambassadeur");
   UIok();
@@ -508,6 +529,33 @@ async function certificatEleve() {
   boutonsTelechargement(cv, nom, () => etapeFaite("certificat"));
   setTimeout(() => { confettis(); }, sansMouvement() ? 0 : 500);
   setTimeout(() => { scene.classList.add("pop"); fin.classList.add("vu"); carillon(); }, sansMouvement() ? 0 : 1100);   // pouf : le diplôme apparaît, puis le mot de la fin
+}
+
+async function certificatEco() {
+  const pr = profil();
+  if (!pr) { location.replace("commencer.html"); return; }
+  if (profilIncomplet(pr)) { completerProfil(pr, certificatEco); return; }
+  document.title = "Ma distinction écocitoyenne — La Noblesse du Cœur";
+  const message = (titre, texte, extra = "") => { app().innerHTML = header() + `<section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">Écocitoyenneté</span><h1>${titre}</h1></div></div></section>
+    <main class="wrap" id="contenu" tabindex="-1"><div class="bloc no-rv entre"><p class="lead-b">${texte}</p>${extra}<div class="actions"><a class="btn sec" href="espace.html">Retour à mon espace</a></div></div></main>` + FOOT; UIok(); };
+  message("Je vérifie…", "Un instant : je consulte ton résultat.");
+  const r = await appelApi({ action: "certificat", eco: true, ...identiteExamen(pr) });
+  if (!r.ok) { message("Un souci", esc(r.error || "Impossible de vérifier ta distinction pour le moment. Réessaie dans un instant.")); return; }
+  if (r.certificat !== "ouvert") {
+    message("Pas encore de distinction", `La Distinction d'excellence écocitoyenne s'obtient en réussissant l'examen final écocitoyen avec au moins ${SEUIL_ECO} %.${r.certificat === "non" ? " Ta meilleure note : " + virgule(r.pct) + " %." : ""}`, '<div class="actions"><a class="btn or" href="examen.html?axe=3">Aller à l\'examen écocitoyen</a></div>'); return;
+  }
+  const nom = [r.prenom, r.nom].filter(Boolean).join(" ").trim(), numero = r.numero || pr.numero || "", date = dateLongue(r.date) || dateLongue(new Date().toISOString());
+  app().innerHTML = `<div class="noprint">${header()}</div>
+    <main class="wrap fete" id="contenu" tabindex="-1"><h1 class="fete-titre">Félicitations, <em>${esc(r.prenom || r.nom)}</em> !</h1><p class="fete-sous">Tu reçois la Distinction d'excellence écocitoyenne.</p>
+      <div class="scene-cert"><div class="cert"><canvas id="cv" role="img" aria-label="Ta Distinction d'excellence écocitoyenne, au nom de ${esc(nom)}"></canvas></div></div>
+      <div class="fete-fin noprint"><p class="mot-fin">Protéger aujourd'hui, c'est offrir demain.</p>
+        ${BOUTONS_CERT}<div class="actions"><a class="btn sec" href="espace.html">Retour à mon espace</a></div></div></main><div class="noprint">${FOOT}</div>`;
+  UIok();
+  const cv = $("#cv"), scene = document.querySelector(".scene-cert"), fin = document.querySelector(".fete-fin");
+  await dessinerCertificatEco(cv, { nom, numero, date });
+  boutonsTelechargement(cv, nom);
+  setTimeout(() => { confettis(); }, sansMouvement() ? 0 : 500);
+  setTimeout(() => { scene.classList.add("pop"); fin.classList.add("vu"); carillon(); }, sansMouvement() ? 0 : 1100);
 }
 
 /* ---------------- tableau de bord ---------------- */
@@ -706,6 +754,7 @@ function bienvenue(form, type, data, res) {
 /* ---------------- aides communes aux quiz et à « Mon espace » ---------------- */
 const NB_QUESTIONS_EXAMEN = 7;                // chaque axe a son examen final : 7 questions de l'axe, tirées au hasard à chaque tentative
 const SEUIL_EXAMEN = 70;                     // % pour réussir un examen final (le certificat demande les DEUX examens)
+const SEUIL_ECO = 75, NB_QUESTIONS_ECO = 12;    // examen de la formation écocitoyenne (« axe » 3) : ouvre la Distinction d'excellence
 const CLE_EXAMEN_FAIT = "ndc_examen_fait";   // { axe1: { cle, n, pct, reussi }, axe2: { … } } : ce que cet appareil sait de chaque examen
 const cleLocale = p => [p.etab, p.nom, p.prenom, p.classe || p.ville].map(x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim()).join("|");
 /* Tout ce qui décrit la PROGRESSION de la personne sur cet appareil : effacé quand quelqu'un d'autre s'inscrit ou clique « Ce n'est pas moi » (téléphone partagé). */
@@ -777,6 +826,11 @@ const LIBELLE_ETAT = { afaire: "À faire", encours: "À retravailler", maitrise:
 const minutes = m => Math.max(2, Math.round(m.questions.length * 0.4));
 /* L'examen final d'UN axe s'ouvre quand TOUS les modules de cet axe sont validés (75 % à leur auto-évaluation). Règle côté site : elle guide l'élève (le serveur ne la contrôle pas). */
 const axeProgres = id => { const best = store.get("ndc_quiz", {}) || {}, mods = tousModules().filter(m => m.axeId === id), restants = mods.filter(m => !moduleValide(best, m)); return { mods, restants, pret: mods.length > 0 && restants.length === 0 }; };
+/* La formation écocitoyenne (quiz-eco.js) est à part : elle ne compte ni dans les axes ni pour le certificat d'Ambassadeur. */
+const modulesEco = () => typeof QUIZ_ECO === "undefined" ? [] : QUIZ_ECO.modules.map(m => ({ ...m, axe: QUIZ_ECO.titre, axeId: "eco" }));
+const ecoProgres = () => { const best = store.get("ndc_quiz", {}) || {}, mods = modulesEco(), restants = mods.filter(m => !moduleValide(best, m)); return { mods, restants, pret: mods.length > 0 && restants.length === 0 }; };
+/* adresse de la page d'un module (axes : ?m=a1m2 ; écocitoyenneté : ?e=2) */
+const lienModule = m => m.axeId === "eco" ? "parcours.html?e=" + m.id.slice(3) : "parcours.html?m=" + m.id;
 /* bilan de la progression de la personne (meilleur score de chaque module, gardé sur son appareil) */
 function bilanQuiz() {
   const best = store.get("ndc_quiz", {}), mods = tousModules();

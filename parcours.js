@@ -98,10 +98,12 @@ function brancherVideoUne(apres, dejaVu) {
   v.addEventListener("play", () => { lancer.hidden = true; });
 }
 
-/* Module d'écocitoyenneté (BMT Green Academy) : couverture, PDF (lire / télécharger), vidéo quand elle existe ; l'auto-évaluation arrive bientôt. */
+/* Module d'écocitoyenneté (BMT Green Academy) : couverture, PDF (lire / télécharger), vidéo quand elle existe, puis auto-évaluation.
+   Après les cinq modules validés : l'examen final écocitoyen. */
 function parcoursEco(n) {
   const c = BIBLIO.find(x => x.id === "eco").docs[n - 1], titre = c[1], court = titre.replace(/^Module \d+ : /, ""), video = VIDEO_MODULE["eco" + n];
   document.title = titre + " — Écocitoyenneté — La Noblesse du Cœur";
+  const m = modulesEco()[n - 1], vu = store.get("ndc_parcours", {}) || {}, best = (store.get("ndc_quiz", {}) || {})[m.id], EP = ecoProgres();
   const prec = n > 1 ? `<a class="btn sec petit" href="parcours.html?e=${n - 1}">Module précédent</a>` : "", suiv = n < ECO_MODULES.length ? `<a class="btn sec petit" href="parcours.html?e=${n + 1}">Module suivant</a>` : "";
   app().innerHTML = `<a class="saut" href="#contenu">Aller au module</a><div class="qjeu">
     <header class="qbar"><a class="qx" href="bibliotheque.html" aria-label="Retour à la bibliothèque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
@@ -113,11 +115,16 @@ function parcoursEco(n) {
         <p class="parcours-sous">${esc(c[2])} · module ${n} sur ${ECO_MODULES.length}</p>
         <ol class="chemin">
           <li id="e-cours"><span class="pastille">1</span><div><b>Suis le cours</b><span>Choisis comment : lire le PDF, le télécharger${video ? " ou regarder la vidéo" : ""}.${video ? "" : " La vidéo de ce module arrive bientôt."}</span>
-            ${blocSupports(c[0], c[3], video, '<span class="test-bientot">Test bientôt disponible</span>')}</div></li>
-          <li><span class="pastille">2</span><div><b>Auto-évaluation</b><span>Le test de ce module arrive bientôt.</span> <span class="test-bientot">Bientôt disponible</span></div></li></ol>
+            ${blocSupports(c[0], c[3], video, '<button type="button" class="btn or" id="fin-test">Passer au test</button>')}</div></li>
+          <li><span class="pastille">2</span><div><button type="button" class="btn or petit" id="aller" aria-describedby="aide-aller" ${vu[m.id] ? "" : "disabled"}>Commencer l'auto-évaluation</button>
+            <span class="info-eval">${NB_QUESTIONS_QUIZ} questions · ta note et la correction s'affichent à la fin ; il faut ${SEUIL_QUIZ} % pour valider le module.${best != null ? " Meilleur score : " + best + " %." : ""} <em id="aide-aller">${vu[m.id] ? "" : "Ouvre d'abord le cours (étape 1)."}</em></span></div></li>
+          <li><span class="pastille">3</span><div><b>Examen final écocitoyen</b><span>${EP.pret ? "Les cinq modules sont validés : " + NB_QUESTIONS_ECO + " questions, " + SEUIL_ECO + " % pour obtenir la Distinction d'excellence écocitoyenne." : "Il s'ouvre quand les cinq modules sont validés (" + SEUIL_QUIZ + " % chacun) : il en reste " + EP.restants.length + "."}</span>
+            ${EP.pret ? '<a class="btn or petit" href="examen.html?axe=3">Passer l\'examen final</a>' : ""}</div></li></ol>
         <div class="actions" style="margin-top:18px">${prec}${suiv}</div>
       </div></div></main></div>`;
-  brancherSupports(() => {}, () => {});
+  const aller = $("#aller"), debloquer = () => { const v = store.get("ndc_parcours", {}) || {}; v[m.id] = Date.now(); store.set("ndc_parcours", v); aller.disabled = false; $("#aide-aller").textContent = ""; $("#e-cours").classList.add("fait"); };
+  aller.onclick = () => { scrollTo(0, 0); jouerQuestions(m); };
+  brancherSupports(debloquer, () => { debloquer(); aller.click(); });
   UIok();
 }
 
@@ -167,7 +174,7 @@ function jouerQuestions(m) {
     .map(idx => { const q = m.questions[idx]; return { ...q, idx, o: melanger([{ t: q.ok, ok: true }, ...q.faux.map(t => ({ t, ok: false }))]) }; });   // réponses mélangées : la bonne change de place
   const rep = {}; let i = 0; const debut = performance.now();
   app().innerHTML = `<a class="saut" href="#contenu">Aller à la question</a><div class="qjeu">
-    <header class="qbar"><a class="qx" href="parcours.html?m=${esc(m.id)}" aria-label="Quitter l'auto-évaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <header class="qbar"><a class="qx" href="${esc(lienModule(m))}" aria-label="Quitter l'auto-évaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       <div class="qtitre"><b>${esc(m.titre.replace(/^Module \d+ · /, ""))}</b><span>Auto-évaluation · ${esc(m.axe)}</span></div></header>
     <div class="segs" role="progressbar" aria-label="Avancement" aria-valuemin="1" aria-valuemax="${Q.length}" aria-valuenow="1" aria-valuetext="Question 1 sur ${Q.length}">${Q.map(() => '<i aria-hidden="true"></i>').join("")}</div>
     <main id="contenu" tabindex="-1"><div id="zone"></div></main></div>`;
@@ -223,7 +230,7 @@ function jouerQuestions(m) {
     let gardee = true; if (best[m.id] == null || pct > best[m.id]) { best[m.id] = pct; gardee = store.set("ndc_quiz", best); }
     memoire[m.id] = { q: Q.map(q => q.idx), r: ratees.map(q => q.idx) }; store.set("ndc_quiz_dernier", memoire);   // pour que le prochain essai pose d'autres questions
     envoyerScore(m, bon, Q.length, pct);
-    const dansAxe = tousModules().filter(x => x.axeId === m.axeId), suivant = dansAxe[dansAxe.findIndex(x => x.id === m.id) + 1];
+    const eco = m.axeId === "eco", dansAxe = eco ? modulesEco() : tousModules().filter(x => x.axeId === m.axeId), suivant = dansAxe[dansAxe.findIndex(x => x.id === m.id) + 1];
     const titre = pct >= SEUIL_EXCELLENCE ? "Excellent !" : reussi ? "Module validé" : "Pas encore validé";
     const mot = reussi ? "Tu peux passer au module suivant." : `Il faut au moins ${SEUIL_QUIZ} % (${Math.ceil(SEUIL_QUIZ * Q.length / 100)} bonnes réponses sur ${Q.length}) pour passer au module suivant. Lis la correction ci-dessous, puis recommence : les questions changent.`;
     const etincelles = reussi && !sansMouvement() ? Array.from({ length: 20 }, (_, n) => { const a = (n / 20) * 2 * Math.PI + Math.random() * .3, r = 90 + Math.random() * 60; return `<i class="etincelle" style="--k:${n};--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px"></i>`; }).join("") : "";
@@ -231,14 +238,15 @@ function jouerQuestions(m) {
     const correction = Q.map((q, k) => `<details class="rev ${juste(k) ? "juste" : "fausse"}"${juste(k) ? "" : " open"}><summary><span class="ico-rev" aria-hidden="true">${juste(k) ? "✓" : "✗"}</span> ${esc(q.q)}</summary>
       ${juste(k) ? "" : `<p>${rep[k] === undefined ? "<b>Tu n'as pas répondu.</b>" : "<b>Ta réponse :</b> " + esc(q.o[rep[k]].t)}</p>`}<p><b>Bonne réponse :</b> ${esc(q.ok)}</p><p>${esc(q.e)}</p><small>Dans le cours : ${esc(q.ref)}</small></details>`).join("");
     const numAxe = m.axeId === "axe2" ? 2 : 1, peutExamen = !!(profil() && acces(profil()).examen);
-    const finAxe = peutExamen ? `<a class="btn or" href="examen.html?axe=${numAxe}">${axeProgres(m.axeId).pret ? "Passer à l'examen final de l'Axe " + numAxe : "Voir l'examen final de l'Axe " + numAxe}</a>` : numAxe === 1 ? `<a class="btn or" href="parcours.html?a=axe2">Passer à l'Axe 2</a>` : `<a class="btn or" href="espace.html">Retour à mon espace</a>`;
-    const suite = reussi ? (suivant ? `<a class="btn or" href="parcours.html?m=${esc(suivant.id)}">Module suivant</a>` : finAxe) + (pct < 100 ? '<button type="button" class="btn sec" id="refaire">Refaire pour viser le sans-faute</button>' : "")
-      : `<button type="button" class="btn or" id="refaire">Recommencer avec de nouvelles questions</button><a class="btn sec" href="pdf/cours/${coursModule(m)[0]}.pdf" target="_blank" rel="noopener">Relire le cours (PDF)<span class="sr-seul"> (nouvel onglet)</span></a>`;
+    const finAxe = eco ? `<a class="btn or" href="examen.html?axe=3">${ecoProgres().pret ? "Passer à l'examen final écocitoyen" : "Voir l'examen final écocitoyen"}</a>` : peutExamen ? `<a class="btn or" href="examen.html?axe=${numAxe}">${axeProgres(m.axeId).pret ? "Passer à l'examen final de l'Axe " + numAxe : "Voir l'examen final de l'Axe " + numAxe}</a>` : numAxe === 1 ? `<a class="btn or" href="parcours.html?a=axe2">Passer à l'Axe 2</a>` : `<a class="btn or" href="espace.html">Retour à mon espace</a>`;
+    const coursPdf = eco ? "ecocitoyennete-module-" + m.id.slice(3) : coursModule(m)[0];
+    const suite = reussi ? (suivant ? `<a class="btn or" href="${esc(lienModule(suivant))}">Module suivant</a>` : finAxe) + (pct < 100 ? '<button type="button" class="btn sec" id="refaire">Refaire pour viser le sans-faute</button>' : "")
+      : `<button type="button" class="btn or" id="refaire">Recommencer avec de nouvelles questions</button><a class="btn sec" href="pdf/cours/${coursPdf}.pdf" target="_blank" rel="noopener">Relire le cours (PDF)<span class="sr-seul"> (nouvel onglet)</span></a>`;
     zone.innerHTML = `<div class="qres entre"><div class="anneau-grand" aria-hidden="true">${anneau(pct / 100, sansMouvement() ? pct + " %" : "0 %", "grand")}${etincelles}</div>
       <h2 tabindex="-1" id="enonce">${titre}</h2><p class="qres-mot">${bon} bonne${s} réponse${s} sur ${Q.length}. ${mot}${record ? " C'est ton meilleur score." : ""}</p>
       <div class="puces centre">${puce(bon, "bonnes")}${puce(Q.length - bon, "à revoir")}${puce(Math.floor(sec / 60) + " min " + String(sec % 60).padStart(2, "0"), "durée")}</div>
       <p class="envoi-etat" id="envoi-etat" role="status">Envoi du résultat…</p>${gardee ? "" : '<p class="envoi-etat envoi-mal" role="alert">Ton appareil ne peut pas garder ta progression : libère de la place ou quitte la navigation privée, sinon ce module ne sera pas validé ici.</p>'}
-      <div class="actions centre">${suite}<a class="btn sec" href="parcours.html?a=${esc(m.axeId)}">Retour à l'axe</a></div>
+      <div class="actions centre">${suite}${eco ? `<a class="btn sec" href="${esc(lienModule(m))}">Retour au module</a>` : `<a class="btn sec" href="parcours.html?a=${esc(m.axeId)}">Retour à l'axe</a>`}</div>
       ${m.reflexion ? blocReflexion(m) : ""}
       <h3 class="revoir-t">La correction</h3><div class="revoir">${correction}</div></div>`;
     scrollTo({ top: 0, behavior: sansMouvement() ? "auto" : "smooth" });

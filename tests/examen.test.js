@@ -55,6 +55,24 @@ const ids1 = [1, 2], ids2 = [3, 4];                                  // dans BAN
 const juste = qs => Object.fromEntries(BANQUE.filter(q => qs.includes(q.id)).map(q => [q.id, q.bonne]));
 const copie = (axe, ok = true, plus = {}) => ({ action: 'examen_noter', axe, ...eleve, ids: axe === 1 ? ids1 : ids2, reponses: ok ? juste(axe === 1 ? ids1 : ids2) : {}, ...plus });
 
+test("écocitoyenneté : 12 questions, réussite à 75 %, une distinction à part du certificat d'Ambassadeur", () => {
+  const eco = Array.from({ length: 20 }, (_, i) => ({ id: 3001 + i, axe: 3, q: 'E' + i, options: ['a', 'b', 'c', 'd'], bonne: 1 }));
+  const { ctx, post } = monde();
+  vm.runInContext('var EXAMEN_ECO = ' + JSON.stringify({ questions: eco }) + ';', ctx);
+  const tirage = post({ action: 'examen_questions', axe: 3 });
+  assert.strictEqual(tirage.total, 12); assert.ok(tirage.questions.every(q => q.id > 3000 && q.bonne === undefined));
+  assert.strictEqual(post({ action: 'certificat', eco: true, ...eleve }).certificat, 'aucun');
+  const ids = tirage.questions.map(q => q.id), avec = n => ({ action: 'examen_noter', axe: 3, ...eleve, ids, reponses: Object.fromEntries(ids.slice(0, n).map(i => [i, 1])) });
+  const rate = post(avec(8));                                                   // 8 sur 12 = 66,7 % : sous le seuil
+  assert.strictEqual(rate.reussi, false); assert.strictEqual(rate.certificat, 'non');
+  assert.strictEqual(post({ action: 'certificat', eco: true, ...eleve }).certificat, 'non');
+  const reussi = post(avec(9));                                                 // 9 sur 12 = 75 %
+  assert.strictEqual(reussi.reussi, true); assert.strictEqual(reussi.certificat, 'ouvert');
+  const c = post({ action: 'certificat', eco: true, ...eleve });
+  assert.strictEqual(c.certificat, 'ouvert'); assert.strictEqual(c.nom, 'Koné'); assert.match(c.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.strictEqual(post({ action: 'certificat', ...eleve }).certificat, 'aucun', "l'examen écocitoyen ne compte pas pour le certificat d'Ambassadeur");
+});
+
 test("l'examen fermé ne donne ni questions ni correction", () => {
   const { post } = monde({ ouvert: false });
   assert.strictEqual(post({ action: 'examen_questions', axe: 1 }).ok, false);

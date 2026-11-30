@@ -25,6 +25,10 @@ var ONGLET_EXAMEN = 'Examen final';   // une ligne par élève : sa meilleure no
 var EXAMEN_SEUIL_PCT = 70;          // réussite d'un examen : à partir de 70/100 ; le certificat d'Ambassadeur (le même pour tous) s'obtient en réussissant LES DEUX examens
 var EXAMEN_NB_CERTIFICATS = 200;    // les 200 meilleurs, classement général des DEUX lycées réunis
 var EXAMEN_NB_QUESTIONS = 7;        // chaque axe a son examen final : 7 questions tirées au hasard dans la réserve de l'axe
+/* Examen de la formation écocitoyenne (« axe » 3) : questions dans le fichier privé ExamenEco.gs. Réussi à partir de 75/100,
+   il ouvre à lui seul la Distinction d'excellence écocitoyenne ; il ne compte pas pour le certificat d'Ambassadeur. */
+var EXAMEN_ECO_SEUIL_PCT = 75;
+var EXAMEN_ECO_NB_QUESTIONS = 12;
 var EXAMEN_AFFICHER_NOTE = true;    // l'élève voit tout de suite sa note et le corrigé ; le certificat s'ouvre tout seul quand les deux examens sont réussis
 
 /* Limites contre les envois abusifs (le site est public) */
@@ -168,21 +172,26 @@ function stats_(code) {
 
 /* ---------- examen noté ---------- */
 function examenBanque_() {
-  return (typeof EXAMEN_PRIVE !== 'undefined' && EXAMEN_PRIVE && Array.isArray(EXAMEN_PRIVE.questions)) ? EXAMEN_PRIVE.questions : [];
+  var axes = (typeof EXAMEN_PRIVE !== 'undefined' && EXAMEN_PRIVE && Array.isArray(EXAMEN_PRIVE.questions)) ? EXAMEN_PRIVE.questions : [];
+  var eco = (typeof EXAMEN_ECO !== 'undefined' && EXAMEN_ECO && Array.isArray(EXAMEN_ECO.questions)) ? EXAMEN_ECO.questions : [];
+  return axes.concat(eco);
 }
+function numAxe_(q) { return q.axe === 3 ? 3 : q.axe === 2 ? 2 : 1; }
+function seuil_(axe) { return axe === 3 ? EXAMEN_ECO_SEUIL_PCT : EXAMEN_SEUIL_PCT; }
 function examenOuvert_() { return PropertiesService.getScriptProperties().getProperty('EXAMEN_OUVERT') === 'oui'; }
 function melanger_(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
 /* Questions envoyées au navigateur : jamais la bonne réponse. Chaque choix garde son numéro d'origine (id) ; l'ordre affiché est mélangé. */
 /* Chaque axe a son examen final : 7 questions tirées au hasard dans la réserve de l'axe (l'Axe 1 comprend la sensibilisation). Chaque tentative donne d'autres questions. */
-function banqueAxe_(axe) { return examenBanque_().filter(function (q) { return (q.axe === 2 ? 2 : 1) === axe; }); }
-function nbQuestions_(axe) { return Math.min(EXAMEN_NB_QUESTIONS, banqueAxe_(axe).length); }
-function axeDemande_(d) { var a = Number(d && d.axe); return a === 1 || a === 2 ? a : 0; }
+function banqueAxe_(axe) { return examenBanque_().filter(function (q) { return numAxe_(q) === axe; }); }
+function nbQuestions_(axe) { return Math.min(axe === 3 ? EXAMEN_ECO_NB_QUESTIONS : EXAMEN_NB_QUESTIONS, banqueAxe_(axe).length); }
+function axeDemande_(d) { var a = Number(d && d.axe); return a === 1 || a === 2 || a === 3 ? a : 0; }
 
 function examenQuestions_(d) {
   var axe = axeDemande_(d);
   if (!examenBanque_().length) return json_({ ok: false, error: 'L\'examen n\'est pas encore installé.' });
   if (!axe) return json_({ ok: false, error: 'Choisissez l\'examen de l\'Axe 1 ou de l\'Axe 2.' });
+  if (!banqueAxe_(axe).length) return json_({ ok: false, error: 'L\'examen n\'est pas encore installé.' });
   if (!examenOuvert_()) return json_({ ok: false, error: 'L\'examen n\'est pas encore ouvert.' });
   var tirees = melanger_(banqueAxe_(axe)).slice(0, nbQuestions_(axe));
   return json_({ ok: true, axe: axe, total: tirees.length, questions: tirees.map(function (q) {
@@ -192,9 +201,9 @@ function examenQuestions_(d) {
 
 /* Fonction pure (testée) : note une copie. reponses = { idQuestion: numéroDuChoix }. Une question sans réponse vaut 0. */
 function examenCorriger_(banque, reponses) {
-  var note = 0, axe = { 1: 0, 2: 0 }, tot = { 1: 0, 2: 0 };
+  var note = 0, axe = { 1: 0, 2: 0, 3: 0 }, tot = { 1: 0, 2: 0, 3: 0 };
   banque.forEach(function (q) {
-    var a = q.axe === 2 ? 2 : 1;
+    var a = numAxe_(q);
     tot[a]++;
     var r = reponses ? reponses[q.id] : undefined;
     if (typeof r === 'number' && r === q.bonne) { note++; axe[a]++; }
@@ -266,7 +275,7 @@ function examenNoter_(d) {
     else if (sh.getLastColumn() < entete.length) sh.getRange(1, 1, 1, entete.length).setValues([entete]);   // ancienne feuille : on ajoute les colonnes qui manquent
     var r = examenCorriger_(tirees, rep);
     var compact = tirees.map(function (q) { return q.id + ':' + (rep[q.id] === undefined ? '-' : rep[q.id]); }).join(' ');
-    var ligne = [new Date(), cle, id.numero || '', ident.participant ? '' : id.etablissement, id.nom, id.prenom, ident.participant ? id.ville : id.classe, r.note, r.total, r.axe1, r.axe2, r.pct, 1, r.pct, compact, r.pct >= EXAMEN_SEUIL_PCT ? new Date() : '', axe, ident.participant ? 'participant' : 'eleve'];
+    var ligne = [new Date(), cle, id.numero || '', ident.participant ? '' : id.etablissement, id.nom, id.prenom, ident.participant ? id.ville : id.classe, r.note, r.total, r.axe1, r.axe2, r.pct, 1, r.pct, compact, r.pct >= seuil_(axe) ? new Date() : '', axe, ident.participant ? 'participant' : 'eleve'];
     var deja = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).createTextFinder(cle).matchEntireCell(true).matchCase(true).findNext() : null;
     var tentative = 1, meilleurPct = r.pct;
     if (deja) {                                           // nouvelle tentative : on compte, et on ne remplace que si la note est meilleure
@@ -277,7 +286,7 @@ function examenNoter_(d) {
       var nouvelle = meilleure ? ligne.slice() : cur.slice();
       nouvelle[0] = new Date(); nouvelle[i('tentatives')] = tentative; nouvelle[i('derniere_pct')] = r.pct; nouvelle[i('axe')] = axe; nouvelle[i('profil')] = ident.participant ? 'participant' : 'eleve';
       if (!nouvelle[i('numero')] && id.numero) nouvelle[i('numero')] = id.numero;
-      nouvelle[i('date_reussite')] = cur[i('date_reussite')] || (r.pct >= EXAMEN_SEUIL_PCT ? new Date() : '');   // date de la PREMIÈRE réussite, qui ne bouge plus
+      nouvelle[i('date_reussite')] = cur[i('date_reussite')] || (r.pct >= seuil_(axe) ? new Date() : '');   // date de la PREMIÈRE réussite, qui ne bouge plus
       sh.getRange(rang, 1, 1, entete.length).setValues([nouvelle]);
     } else {
       var plage = sh.getRange(sh.getLastRow() + 1, 1, 1, entete.length);
@@ -286,12 +295,12 @@ function examenNoter_(d) {
     }
     var rep2 = { ok: true, enregistre: true, axe: axe, tentative: tentative };
     if (EXAMEN_AFFICHER_NOTE) {
-      rep2.note = r.note; rep2.total = r.total; rep2.pct = r.pct; rep2.reussi = r.pct >= EXAMEN_SEUIL_PCT; rep2.meilleurPct = meilleurPct;
-      var cert = certificatStatut_(examensDe_(sh, base));
+      rep2.note = r.note; rep2.total = r.total; rep2.pct = r.pct; rep2.reussi = r.pct >= seuil_(axe); rep2.meilleurPct = meilleurPct;
+      var cert = axe === 3 ? { statut: meilleurPct >= seuil_(3) ? 'ouvert' : 'non', reste: [] } : certificatStatut_(examensDe_(sh, base));
       rep2.certificat = cert.statut; rep2.reste = cert.reste;
       rep2.corriges = tirees.map(function (q) {                     // le corrigé n'est donné qu'APRÈS l'envoi de la copie
         var ch = rep[q.id];
-        return { q: q.q, axe: q.axe === 2 ? 2 : 1, choix: ch === undefined ? null : q.options[ch], bonne: q.options[q.bonne], juste: ch === q.bonne };
+        return { q: q.q, axe: numAxe_(q), choix: ch === undefined ? null : q.options[ch], bonne: q.options[q.bonne], juste: ch === q.bonne };
       });
     }
     return json_(rep2);
@@ -313,6 +322,7 @@ function jourIso_(v) {
 function certificatDonnees_(d) {
   var ident = identiteExamen_(d), id = ident.id;
   if (ident.manque) return json_({ ok: false, error: ident.manque });
+  if (d.eco) return certificatEco_(ident);
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(ONGLET_EXAMEN), base = ident.cle;
   var m = examensDe_(sh, base);
   if (m.p[1] === null && m.p[2] === null) return json_({ ok: true, certificat: 'aucun' });
@@ -326,6 +336,19 @@ function certificatDonnees_(d) {
     rep.nom = String(ligne[entete.indexOf('nom')] || id.nom); rep.prenom = String(ligne[entete.indexOf('prenom')] || id.prenom); rep.numero = numero || String(ligne[entete.indexOf('numero')] || '');
   }
   return json_(rep);
+}
+
+/* Distinction d'excellence écocitoyenne : le seul examen écocitoyen suffit (75 % ou plus). Sa date est celle de la première réussite. */
+function certificatEco_(ident) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(ONGLET_EXAMEN), base = ident.cle;
+  var f = sh && sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).createTextFinder(base + '|axe3').matchEntireCell(true).matchCase(true).findNext() : null;
+  if (!f) return json_({ ok: true, certificat: 'aucun' });
+  var entete = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], l = sh.getRange(f.getRow(), 1, 1, entete.length).getValues()[0];
+  var col = function (k) { return l[entete.indexOf(k)]; }, pct = Number(col('pct')) || 0;
+  if (pct < seuil_(3)) return json_({ ok: true, certificat: 'non', pct: pct });
+  var insc = ss.getSheetByName(ident.feuilleInsc), numero = insc ? numeroExistant_(insc, base) || '' : '';
+  return json_({ ok: true, certificat: 'ouvert', pct: pct, date: jourIso_(new Date(col('date_reussite') || col('horodatage'))),
+    nom: String(col('nom') || ident.id.nom), prenom: String(col('prenom') || ident.id.prenom), numero: numero || String(col('numero') || '') });
 }
 
 function doGet() { return json_({ ok: true, service: 'La Noblesse du Cœur' }); }

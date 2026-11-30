@@ -5,7 +5,11 @@
    puis envoie la copie. La correction, la note et l'enregistrement sont faits par le serveur (backend/Code.gs).
    L'élève peut repasser chaque examen autant de fois qu'il veut : le serveur compte les tentatives et garde la meilleure note. */
 const LETTRES_EX = "ABCD";
-const AXES_EXAMEN = { 1: { nom: "Axe 1", titre: "L'art de la paix", court: "L'art de la *paix*" }, 2: { nom: "Axe 2", titre: "L'art de l'impact", court: "L'art de l'*impact*" } };
+const AXES_EXAMEN = { 1: { nom: "Axe 1", titre: "L'art de la paix", court: "L'art de la *paix*" }, 2: { nom: "Axe 2", titre: "L'art de l'impact", court: "L'art de l'*impact*" },
+  3: { nom: "Écocitoyenneté", titre: "L'art de l'écocitoyenneté", court: "L'art de l'*écocitoyenneté*" } };
+const seuilExamen = n => n === 3 ? SEUIL_ECO : SEUIL_EXAMEN;
+const nbExamen = n => n === 3 ? NB_QUESTIONS_ECO : NB_QUESTIONS_EXAMEN;
+const progresExamen = n => n === 3 ? ecoProgres() : axeProgres("axe" + n);
 
 function renderExamen() {
   const pr = profil();
@@ -22,26 +26,26 @@ function renderExamen() {
   const zone = $("#zone");
   let Q = [], rep = {}, i = 0, envoi = false;
 
-  const prog = axeProgres("axe" + axe);
+  const prog = progresExamen(axe), eco = axe === 3;
   if (!prog.pret) { verrou(); UIok(); return; }
   intro(); UIok();
 
   /* l'examen d'un axe s'ouvre quand tous les modules de CET axe sont validés (75 % à chaque auto-évaluation) */
   function verrou() {
     zone.innerHTML = `<div class="bloc no-rv entre"><h2>L'examen s'ouvre bientôt</h2>
-      <p>L'examen final de l'${info.nom} s'ouvre quand tu as <b>validé tous les modules</b> de l'axe, avec au moins <b>${SEUIL_QUIZ} %</b> à chaque auto-évaluation. Tu peux les refaire autant que tu veux : les questions changent à chaque essai.</p>
+      <p>${eco ? "L'examen final écocitoyen" : "L'examen final de l'" + info.nom} s'ouvre quand tu as <b>validé tous les modules</b>${eco ? "" : " de l'axe"}, avec au moins <b>${SEUIL_QUIZ} %</b> à chaque auto-évaluation. Tu peux les refaire autant que tu veux : les questions changent à chaque essai.</p>
       <p class="help">Il te reste ${prog.restants.length} module${prog.restants.length > 1 ? "s" : ""} à valider :</p>
-      <ul class="restants">${prog.restants.map(m => `<li><a href="parcours.html?m=${esc(m.id)}">${esc(m.titre.replace(/^Module \d+ · /, ""))}</a></li>`).join("")}</ul>
-      <div class="actions"><a class="btn or" href="parcours.html?m=${esc(prog.restants[0].id)}">Continuer mes modules</a><a class="btn sec" href="examen.html">Retour aux examens</a></div></div>`;
+      <ul class="restants">${prog.restants.map(m => `<li><a href="${esc(lienModule(m))}">${esc(m.titre.replace(/^Module \d+ · /, ""))}</a></li>`).join("")}</ul>
+      <div class="actions"><a class="btn or" href="${esc(lienModule(prog.restants[0]))}">Continuer mes modules</a><a class="btn sec" href="examen.html">Retour aux examens</a></div></div>`;
   }
 
   function intro() {
     const f = examenFait(axe);
     zone.innerHTML = `<div class="bloc no-rv entre"><h2>${f ? "Repasser l'examen" : "Avant de commencer"}</h2>
-      <ul class="regles"><li><b>${NB_QUESTIONS_EXAMEN} questions</b> sur l'${info.nom} : ${esc(info.titre.toLowerCase())}${axe === 1 ? ", sensibilisation comprise" : ""}.</li>
-      <li><b>${SEUIL_EXAMEN} % pour réussir.</b> Tu peux le repasser autant de fois que tu veux : les questions changent à chaque tentative et la meilleure note est gardée.${f ? ` Tu as déjà envoyé ${f.n} copie${f.n > 1 ? "s" : ""}.` : ""}</li>
+      <ul class="regles"><li><b>${nbExamen(axe)} questions</b> sur ${eco ? "les cinq modules d'écocitoyenneté" : `l'${info.nom} : ${esc(info.titre.toLowerCase())}${axe === 1 ? ", sensibilisation comprise" : ""}`}.</li>
+      <li><b>${seuilExamen(axe)} % pour réussir.</b> Tu peux le repasser autant de fois que tu veux : les questions changent à chaque tentative et la meilleure note est gardée.${f ? ` Tu as déjà envoyé ${f.n} copie${f.n > 1 ? "s" : ""}.` : ""}</li>
       <li>Tu peux revenir sur une question avant d'envoyer. Une question sans réponse ne rapporte pas de point.</li>
-      <li>Ta note et le corrigé s'affichent tout de suite après l'envoi. Le certificat d'Ambassadeur est le même pour tous : tu l'obtiens en réussissant <b>les deux examens</b>, celui de l'Axe 1 et celui de l'Axe 2.</li></ul>
+      <li>Ta note et le corrigé s'affichent tout de suite après l'envoi. ${eco ? "En réussissant cet examen, tu obtiens la <b>Distinction d'excellence écocitoyenne</b>." : "Le certificat d'Ambassadeur est le même pour tous : tu l'obtiens en réussissant <b>les deux examens</b>, celui de l'Axe 1 et celui de l'Axe 2."}</li></ul>
       <div id="msg" aria-live="polite"></div>
       <div class="actions"><button class="btn or" id="go" type="button">${f ? "Je recommence l'examen" : "Je commence l'examen"}</button><a class="btn sec" href="examen.html">Retour aux examens</a></div></div>`;
     $("#go").onclick = demarrer;
@@ -89,14 +93,14 @@ function renderExamen() {
     if (envoi) return; envoi = true;
     deverrouillerSon();                                              // le clic autorise le son de la célébration finale
     const b = $("#envoyer"); window.UI ? UI.charge(b, true, "Envoi de ta copie…") : (b.disabled = true);
-    const avant = examensReussis();                                  // le certificat était-il déjà ouvert avant cet envoi ?
+    const avant = eco ? examenReussi(3) : examensReussis();          // le certificat était-il déjà ouvert avant cet envoi ?
     const r = await appelApi({ action: "examen_noter", axe, ...identiteExamen(pr), ids: Q.map(q => q.id), reponses: rep });
     envoi = false;
     if (r.ok) {
       const e = store.get(CLE_EXAMEN_FAIT, {}) || {}, ancien = examenFait(axe), meilleur = r.meilleurPct ?? r.pct ?? 0;
-      e["axe" + axe] = { cle: cleLocale(pr), n: (ancien ? ancien.n : 0) + 1, pct: meilleur, reussi: meilleur >= SEUIL_EXAMEN };
+      e["axe" + axe] = { cle: cleLocale(pr), n: (ancien ? ancien.n : 0) + 1, pct: meilleur, reussi: meilleur >= seuilExamen(axe) };
       store.set(CLE_EXAMEN_FAIT, e);
-      if (r.certificat === "ouvert" && !avant) { accompli(pr); return; }   // le dernier examen réussi : fanfare, confettis, puis le certificat
+      if (r.certificat === "ouvert" && !avant) { accompli(pr, eco); return; }   // le dernier examen réussi : fanfare, confettis, puis le certificat
       termine(r); return;
     }
     $("#msg").innerHTML = `<div class="warn" role="alert">${esc(r.error || "Envoi impossible.")} Tes réponses sont conservées : tu peux réessayer.</div>`;
@@ -110,15 +114,18 @@ function renderExamen() {
     const prog = $("#prog"); if (prog) prog.hidden = true;
     const corriges = (r.corriges || []).map(c => `<details class="rev"${c.juste ? "" : " open"}><summary>${c.juste ? "✓" : "✗"} ${esc(c.q)}</summary><p><b>Bonne réponse :</b> ${esc(c.bonne)}</p>${c.juste ? "" : `<p>${c.choix ? "Ta réponse : " + esc(c.choix) : "Tu n'as pas répondu."}</p>`}</details>`).join("");
     let mot, actions;
-    if (r.certificat === "ouvert") {
+    if (eco && r.certificat === "ouvert") {
+      mot = `<p class="lead-b">Examen réussi : ta Distinction d'excellence écocitoyenne est prête, avec ton nom.</p>`;
+      actions = `<a class="btn or" href="certificat.html?moi=1&eco=1">Télécharger ma distinction</a>`;
+    } else if (r.certificat === "ouvert") {
       mot = `<p class="lead-b">Les deux examens sont réussis : ton certificat d'Ambassadeur est prêt. Tu peux le télécharger avec ton nom et ton matricule.</p>`;
       actions = `<a class="btn or" href="certificat.html?moi=1">Télécharger mon certificat</a>${evalFaite ? "" : '<a class="btn" href="form.html?f=eval&phase=apres&moi=1">Faire l\'évaluation finale</a>'}`;
-    } else if (reussi) {
+    } else if (reussi && !eco) {
       const reste = (r.reste || [autre])[0], prete = axeProgres("axe" + reste).pret;
       mot = `<p class="lead-b">Examen de l'${info.nom} réussi. Pour obtenir le certificat, il te reste à réussir l'examen de l'Axe ${reste}${prete ? "" : " : commence par ses modules"}.</p>`;
       actions = prete ? `<a class="btn or" href="examen.html?axe=${reste}">Passer l'examen de l'Axe ${reste}</a>` : `<a class="btn or" href="parcours.html?a=axe${reste}">Passer à l'Axe ${reste}</a>`;
     } else {
-      mot = `<p class="help">Il faut au moins ${SEUIL_EXAMEN} % pour réussir cet examen. Lis le corrigé ci-dessous, puis recommence : les questions changent.</p>`;
+      mot = `<p class="help">Il faut au moins ${seuilExamen(axe)} % pour réussir cet examen. Lis le corrigé ci-dessous, puis recommence : les questions changent.</p>`;
       actions = `<button class="btn or" id="refaire" type="button">Repasser l'examen</button>`;
     }
     zone.innerHTML = `<div class="bloc no-rv bienvenue"><div class="feu" aria-hidden="true">${feu}</div>
@@ -137,29 +144,29 @@ function renderExamen() {
 /* Choix de l'examen : un examen par axe, avec de grands titres pour les distinguer */
 function choixExamen(pr) {
   document.title = "Examens finaux — La Noblesse du Cœur";
-  const carte = n => { const info = AXES_EXAMEN[n], f = examenFait(n), ok = examenReussi(n), prog = axeProgres("axe" + n), ferme = !ok && (!prog.pret || axeVerrouille("axe" + n));
+  const carte = n => { const info = AXES_EXAMEN[n], f = examenFait(n), ok = examenReussi(n), prog = progresExamen(n), ferme = !ok && (!prog.pret || axeVerrouille("axe" + n));
     return `<a class="carte-profil carte-examen${ferme ? " ferme" : ""}" href="examen.html?axe=${n}" style="--k:${n - 1}"><span class="cont-eyebrow">Examen final · ${info.nom}</span><h3>${titreHtml(info.court)}</h3>
-      <p>${ok ? "Réussi : " + virgule(f.pct) + " %. Tu peux le repasser pour améliorer ta note." : ferme && axeVerrouille("axe" + n) ? "À débloquer : réussis d'abord l'examen final de l'Axe 1 (" + SEUIL_EXAMEN + " % minimum)." : ferme ? "À débloquer : valide d'abord tous les modules de l'axe (" + prog.restants.length + " restant" + (prog.restants.length > 1 ? "s" : "") + ", " + SEUIL_QUIZ + " % minimum)." : f ? "Pas encore réussi : tente à nouveau (" + SEUIL_EXAMEN + " % minimum)." : NB_QUESTIONS_EXAMEN + " questions, " + SEUIL_EXAMEN + " % pour réussir, repassable autant que tu veux."}</p>
+      <p>${ok ? "Réussi : " + virgule(f.pct) + " %. Tu peux le repasser pour améliorer ta note." : ferme && axeVerrouille("axe" + n) ? "À débloquer : réussis d'abord l'examen final de l'Axe 1 (" + SEUIL_EXAMEN + " % minimum)." : ferme ? "À débloquer : valide d'abord tous les modules (" + prog.restants.length + " restant" + (prog.restants.length > 1 ? "s" : "") + ", " + SEUIL_QUIZ + " % minimum)." : f ? "Pas encore réussi : tente à nouveau (" + seuilExamen(n) + " % minimum)." : nbExamen(n) + " questions, " + seuilExamen(n) + " % pour réussir, repassable autant que tu veux."}</p>
       <span class="aller">${ok ? "Repasser" : ferme ? "Voir ce qui reste" : "Passer l'examen"}</span></a>`; };
   app().innerHTML = header() + `<section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">Examens finaux</span><h1>Tes <em>examens</em> finaux</h1>
-    <p>Un examen à la fin de chaque axe. Quand tu as réussi les deux, ton certificat d'Ambassadeur est prêt.</p></div></div></section>
-  <main class="wrap" id="contenu" tabindex="-1"><div class="profils">${carte(1)}${carte(2)}</div>
-    <div class="actions" style="margin-top:26px">${examensReussis() ? '<a class="btn or" href="certificat.html?moi=1">Mon certificat</a>' : ""}<a class="btn sec" href="espace.html">Retour à mon espace</a></div></main>` + FOOT;
+    <p>Un examen à la fin de chaque axe. Quand tu as réussi les deux, ton certificat d'Ambassadeur est prêt. La formation écocitoyenne a son propre examen et sa distinction.</p></div></div></section>
+  <main class="wrap" id="contenu" tabindex="-1"><div class="profils">${carte(1)}${carte(2)}${carte(3)}</div>
+    <div class="actions" style="margin-top:26px">${examensReussis() ? '<a class="btn or" href="certificat.html?moi=1">Mon certificat</a>' : ""}${examenReussi(3) ? '<a class="btn or" href="certificat.html?moi=1&eco=1">Ma distinction écocitoyenne</a>' : ""}<a class="btn sec" href="espace.html">Retour à mon espace</a></div></main>` + FOOT;
   UIok();
 }
 
 /* Fin du parcours : le dernier examen réussi ouvre le certificat. Fanfare + confettis + médaille, puis le certificat s'affiche tout seul (le son vient d'un clic : il est autorisé). */
-function accompli(pr) {
+function accompli(pr, eco) {
   document.title = "Parcours accompli — La Noblesse du Cœur";
   const ov = document.createElement("div"); ov.className = "accompli"; ov.setAttribute("role", "status");
   ov.innerHTML = `<div class="accompli-in"><svg class="medaille" viewBox="0 0 160 160" aria-hidden="true"><g class="rayons">${Array.from({ length: 16 }, (_, k) => `<rect x="78" y="4" width="4" height="26" rx="2" transform="rotate(${k * 22.5} 80 80)"/>`).join("")}</g>
       <circle cx="80" cy="80" r="46" class="m-or"/><circle cx="80" cy="80" r="37" class="m-vert"/><path class="m-etoile" d="M80 54l7.5 15.2 16.8 2.4-12.2 11.9 2.9 16.7L80 92l-15 8.2 2.9-16.7-12.2-11.9 16.8-2.4z"/></svg>
-    <p class="eyebrow">Félicitations, ${esc(pr.prenom || pr.nom)}</p><h2>Parcours <em>accompli</em> !</h2><p class="accompli-txt">Tu as réussi les deux examens finaux. Ton certificat d'Ambassadeur arrive…</p>
+    <p class="eyebrow">Félicitations, ${esc(pr.prenom || pr.nom)}</p><h2>Parcours <em>accompli</em> !</h2><p class="accompli-txt">${eco ? "Tu as réussi l'examen écocitoyen. Ta distinction d'excellence arrive…" : "Tu as réussi les deux examens finaux. Ton certificat d'Ambassadeur arrive…"}</p>
     <div class="actions"><button type="button" class="btn or" id="voir-cert">Voir mon certificat</button><button type="button" class="btn sec" id="couper-son">Couper le son</button></div></div>`;
   document.body.appendChild(ov);
   fanfare(); confettis(5200);
   let fini = false;
-  const suite = () => { if (fini) return; fini = true; clearTimeout(minuteur); ov.remove(); certificatEleve(); };
+  const suite = () => { if (fini) return; fini = true; clearTimeout(minuteur); ov.remove(); eco ? certificatEco() : certificatEleve(); };
   const minuteur = setTimeout(suite, 4800);
   document.getElementById("voir-cert").onclick = suite;
   document.getElementById("couper-son").onclick = () => { store.set("ndc_son", false); coupeSon(); document.getElementById("couper-son").remove(); };
