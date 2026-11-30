@@ -826,7 +826,7 @@ const BIBLIO = [
     ["axe2-carnets-de-suivi", "Carnets de suivi", "Pour suivre ta progression pas à pas.", "2 Mo"]] },
 ];
 /* Vidéos des modules : [fichier, affiche, mention]. Elles s'ouvrent dans la page du module (parcours.html), avec le PDF et le test. */
-const VIDEO_MODULE = { a1m1: ["video/module1.mp4", "video/module1.jpg", "Vidéo d’essai (version de test, non officielle)"] };
+const VIDEO_MODULE = { a1m1: ["video/module1.mp4", "video/module1.jpg"] };
 const ECO_MODULES = [1, 2, 3, 4, 5].map(n => ({ n, id: "eco" + n, pdf: "ecocitoyennete-module-" + n, couv: "couv-ecocitoyennete-module-" + n }));
 BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academy", intro: "Vivre en harmonie avec la nature : les 5 modules de la formation à l'écocitoyenneté.", docs: [
   ["ecocitoyennete-module-1", "Module 1 : L'art de l'écocitoyenneté", "Vivre en harmonie avec la nature.", "8 Mo"],

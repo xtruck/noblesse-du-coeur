@@ -65,7 +65,7 @@ function blocSupports(pdf, taille, video, finTest) {
       <div class="fin-video" id="fin-video" hidden><b>Vidéo terminée</b><p>Veux-tu télécharger le PDF ou passer directement au test ?</p>
         <div class="actions"><a class="btn sec" id="fin-pdf" href="${lien}" download>Télécharger le PDF</a>${finTest}</div>
         <button type="button" class="rejouer" id="rejouer">Revoir la vidéo</button></div>
-      <p class="mention">${esc(video[2] || "")}</p></div>` : ""}`;
+      ${video[2] ? `<p class="mention">${esc(video[2])}</p>` : ""}</div>` : ""}`;
 }
 function brancherSupports(quandVu, passerTest) {
   ["ouvrir-cours", "telecharger-cours", "fin-pdf"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("click", quandVu); });
@@ -83,7 +83,7 @@ function blocVideoUne(video, titre) {
   return `<section class="video-une" aria-label="Vidéo du module">
     <div class="video-cadre grand"><video id="la-video" controls autoplay playsinline preload="auto" poster="${video[1]}"><source src="${video[0]}" type="video/mp4"></video>
       <button type="button" class="lancer-video" id="lancer-video" hidden aria-label="Lancer la vidéo"><span aria-hidden="true">▶</span><b>Lancer la vidéo</b></button>
-      <p class="mention">${esc(video[2] || "")}</p></div></section>`;
+      ${video[2] ? `<p class="mention">${esc(video[2])}</p>` : ""}</div></section>`;
 }
 function brancherVideoUne(apres, dejaVu) {
   const v = $("#la-video"), suite = $("#apres-video"), lancer = $("#lancer-video"); if (!v) return;
