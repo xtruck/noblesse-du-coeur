@@ -223,7 +223,7 @@ const QUIZ = [
                "Signaler un comportement dangereux observé en ligne"],
         e: "Sont aussi à éviter : insulter, menacer, se moquer de l'apparence, publier des conversations privées, propager des rumeurs, participer au cyberharcèlement.", ref: "Module 4, partie 7" },
     ] },
-    { id: "a1m5", partie: "Partie 2 · Sensibilisation : préserver sa vie", titre: "Sensibilisation : préserver sa vie",
+    { id: "a1m5", partie: "Partie 5 · Les sensibilisations", titre: "Sensibilisation 1 : Préserver sa vie",
       /* Réflexion personnelle : questions ouvertes, écrites par l'élève avec ses mots. La première est celle du « petit temps de réflexion » du document. */
       reflexion: ["Si tu devais choisir entre être accepté par un groupe et protéger ta santé, quel choix ferais-tu ? Pourquoi ?",
                   "Quelle situation de pression (alcool, cigarette, drogue, écrans, jeux d'argent…) as-tu déjà vue autour de toi ? Comment aurait-on pu dire non ?",

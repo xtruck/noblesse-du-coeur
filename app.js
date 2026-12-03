@@ -872,7 +872,7 @@ const BIBLIO = [
   { id: "axe1", axe: "Axe 1 · L'art de la paix", intro: "Savoir-vivre, politesse, civisme et vivre ensemble : les 4 modules de l'Axe 1.", docs: [
     ["axe1-art-de-la-paix", "Le cours : L'art de la paix", "Les 4 modules de l'Axe 1.", "23 Mo"],
     ["axe1-guide-ambassadeur", "Guide : L'art de la dignité", "Guide de l'Ambassadeur de la Paix, de la Fraternité et de la Dignité.", "13 Mo"],
-    ["axe1-preserver-sa-vie", "Sensibilisation : Préserver sa vie", "Document de sensibilisation, complément du cours.", "4 Mo"]] },
+    ["axe1-preserver-sa-vie", "Sensibilisation 1 : Préserver sa vie", "Document de sensibilisation, complément du cours.", "4 Mo"]] },
   { id: "axe2", axe: "Axe 2 · L'art de l'impact", intro: "Influence, éthique, réseaux sociaux et liberté d'expression : les 6 modules de l'Axe 2.", docs: [
     ["axe2-cours", "Le cours : L'art de l'impact", "Les 6 modules de l'Axe 2.", "29 Mo"],
     ["axe2-manuel-droit-numerique", "Manuel de l'élève : Droit numérique", "Droit numérique et citoyenneté digitale.", "13 Mo"],
@@ -890,7 +890,7 @@ BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academ
   ["ecocitoyennete-module-4", "Module 4 : L'art d'agir pour un environnement sain", "Propreté, déchets et créativité écologique.", "8 Mo"],
   ["ecocitoyennete-module-5", "Module 5 : L'art de l'engagement écocitoyen", "Devenir acteur du changement.", "8 Mo"]] });
 const coursAxe = id => (BIBLIO.find(c => c.id === id) || BIBLIO[0]).docs[0];
-const coursModule = m => { const i = IMG_MODULE[m.id] || {}; return i.doc ? [i.doc, "Sensibilisation : Préserver sa vie", "", i.taille] : coursAxe(m.axeId); };   // le PDF propre au module, sinon le cours de l'axe
+const coursModule = m => { const i = IMG_MODULE[m.id] || {}; return i.doc ? [i.doc, "Sensibilisation 1 : Préserver sa vie", "", i.taille] : coursAxe(m.axeId); };   // le PDF propre au module, sinon le cours de l'axe
 function renderBibliotheque() {
   const p = profil();
   if (!p) { location.replace("commencer.html"); return; }
