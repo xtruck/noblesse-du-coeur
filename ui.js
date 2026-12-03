@@ -42,6 +42,14 @@
     V('<path fill="none" stroke="#6f7d76" stroke-width="2.400" stroke-linecap="round" d="M4.200 12.500c-1.800 2-1.500 4.600.6 5.600"/><ellipse cx="14" cy="13.500" rx="7" ry="5" fill="#6f7d76"/><circle cx="7.500" cy="11" r="4.300" fill="#6f7d76"/><ellipse cx="9.800" cy="11.200" rx="2.600" ry="3.500" fill="#59675f"/><rect x="9.500" y="16.500" width="2.600" height="5" rx="1.100" fill="#59675f"/><rect x="16.500" y="16.500" width="2.600" height="5" rx="1.100" fill="#59675f"/><path fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" d="M5.600 14.200c.8 1.500 2 2.300 3.200 2.400"/><circle cx="6.200" cy="10" r=".8" fill="#fff"/>'),
     V('<ellipse cx="12" cy="12.500" rx="5.800" ry="9.200" fill="#f77f00" transform="rotate(25 12 12.500)"/><path fill="none" stroke="#c45f00" stroke-width="1.100" stroke-linecap="round" d="M9 5.500c-1.200 4-.8 9 2 13.500M13 4c-.6 4.200.4 9 3 13.200M11.200 4.500c1.800 4.500 2.200 9.500 0 14"/><path fill="#fff" fill-opacity=".4" d="M8.800 8c.4-1.200 1.100-2.200 2-2.800-.4 1.300-.6 2.600-.4 4z"/><rect x="14.800" y="1.800" width="2" height="3.600" rx="1" fill="#14472f" transform="rotate(25 15.800 3.600)"/>')
   ];
+  /* Médaillons : chaque insigne est serti dans un cadre métallique (dégradés doré, biseau, face crème, reflet) pour un rendu réaliste.
+     Les dégradés sont définis une seule fois dans la page ; la pluie d'emojis garde les dessins plats, plus lisibles en petit. */
+  document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
+    + '<linearGradient id="gmOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe9a6"/><stop offset=".42" stop-color="#d4a63a"/><stop offset=".72" stop-color="#8f6418"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>'
+    + '<linearGradient id="gmBord" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fbe9a6"/><stop offset=".5" stop-color="#b98a2a"/><stop offset="1" stop-color="#7a520f"/></linearGradient>'
+    + '<radialGradient id="gmFace" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#f1e6c6"/><stop offset="1" stop-color="#d8c284"/></radialGradient></defs></svg>');
+  const MEDAILLONS = INSIGNES.map(v => { const corps = v.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+    return `<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="url(#gmOr)"/><circle cx="32" cy="32" r="25.5" fill="url(#gmBord)"/><circle cx="32" cy="32" r="23.5" fill="url(#gmFace)"/><circle cx="32" cy="32" r="23.5" fill="none" stroke="#7a520f" stroke-opacity=".35" stroke-width=".8"/><g transform="translate(14 14.5) scale(1.5)">${corps}</g><path d="M11.5 26a22 22 0 0 1 41 0c-9-6-32-6-41 0z" fill="#fff" fill-opacity=".42"/></svg>`; });
   if (!reduit) document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest(".btn, .lancer-video"); if (!b || b.disabled) return;
     for (let i = 0; i < 6; i++) {
@@ -56,7 +64,7 @@
 
   const UI = window.UI = {
     reduit,
-    insignes: INSIGNES,                                              // les six insignes dessinés (réutilisés par « Mes insignes »)
+    insignes: MEDAILLONS,                                              // les six insignes dessinés (réutilisés par « Mes insignes »)
 
     /* avancement du ruban du préchargeur (0 à 1) */
     etape(p) { const pre = $("#pre"); if (pre) pre.style.setProperty("--p", p); },
