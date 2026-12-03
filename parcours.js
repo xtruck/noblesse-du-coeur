@@ -128,6 +128,8 @@ function brancherVideoUne(apres, dejaVu) {
   v.addEventListener("error", () => { if (suite) suite.hidden = false; });
   lancer.onclick = () => { lancer.hidden = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); };
   setTimeout(() => { if (!fini && !v.paused) v.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "center" }); }, 1800);   // l'affiche se voit d'abord, puis l'écran descend sur la vidéo
+  const cx = navigator.connection || {}, econome = cx.saveData || /^(slow-2g|2g|3g)$/.test(cx.effectiveType || "");
+  if (econome) { v.preload = "metadata"; v.autoplay = false; lancer.hidden = false; return; }   // connexion lente ou « économiser les données » : on ne télécharge pas 60 à 90 Mo sans demande
   const r = v.play();                                   // le navigateur peut refuser le départ automatique avec le son : on propose alors un grand bouton
   if (r && r.catch) r.catch(() => { lancer.hidden = false; });
   v.addEventListener("play", () => { lancer.hidden = true; });

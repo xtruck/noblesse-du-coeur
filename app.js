@@ -950,6 +950,9 @@ function renderEspace() {
     ["Protecteur(trice)", "Valide le module « Préserver sa vie ».", () => (B.best.a1m5 || 0) >= SEUIL_QUIZ],
     ["Solidaire", "Termine tous les modules de l'Axe 2.", () => EP2.pret]
   ];
+  const gagnesIdx = INS.map((i, k) => i[2](B.mods.filter(m => moduleValide(B.best, m)).length) ? k : -1).filter(k => k >= 0);
+  const vusIns = store.get("ndc_ins_vus", []) || [], neufs = gagnesIdx.filter(k => !vusIns.includes(k));
+  if (neufs.length) store.set("ndc_ins_vus", gagnesIdx);
   const dessins = (window.UI && window.UI.insignes) || [];
   const nbModulesValides = B.mods.filter(m => moduleValide(B.best, m)).length;
   const gagnes = INS.filter(i => i[2](nbModulesValides)).length;
@@ -972,6 +975,11 @@ function renderEspace() {
     <p class="help">Astuce : pour garder le site sur ton téléphone, ouvre le menu du navigateur et choisis « Ajouter à l'écran d'accueil ».</p></main>` + FOOT;
   $("#autre").onclick = () => { effacerProgression(); try { localStorage.removeItem("ndc_profil"); } catch (e) {} location.href = "commencer.html"; };
   brancherInstaller(); allumerAnneaux();
+  if (neufs.length && dessins.length === INS.length) {                       // célébration : un nouvel insigne vient d'être débloqué
+    const t = document.createElement("div"); t.className = "toast-ins"; t.setAttribute("role", "status");
+    t.innerHTML = `<span class="ins-dessin" aria-hidden="true">${dessins[neufs[0]]}</span><div><b>${neufs.length > 1 ? neufs.length + " nouveaux insignes !" : "Nouvel insigne !"}</b><span>${INS[neufs[0]][0]}${neufs.length > 1 ? " et " + (neufs.length - 1) + " autre" + (neufs.length > 2 ? "s" : "") : ""}</span></div>`;
+    setTimeout(() => { document.body.appendChild(t); setTimeout(() => t.remove(), 5600); }, 900);
+  }
   UIok();
 }
 
