@@ -984,10 +984,14 @@ function renderEspace() {
     <p class="help">Astuce : pour garder le site sur ton téléphone, ouvre le menu du navigateur et choisis « Ajouter à l'écran d'accueil ».</p></main>` + FOOT;
   $("#autre").onclick = () => { effacerProgression(); try { localStorage.removeItem("ndc_profil"); } catch (e) {} location.href = "commencer.html"; };
   brancherInstaller(); allumerAnneaux();
-  if (neufs.length && dessins.length === INS.length) {                       // célébration : un nouvel insigne vient d'être débloqué
-    const t = document.createElement("div"); t.className = "toast-ins"; t.setAttribute("role", "status");
-    t.innerHTML = `<span class="ins-dessin" aria-hidden="true">${dessins[neufs[0]]}</span><div><b>${neufs.length > 1 ? neufs.length + " nouveaux insignes !" : "Nouvel insigne !"}</b><span>${INS[neufs[0]][0]}${neufs.length > 1 ? " et " + (neufs.length - 1) + " autre" + (neufs.length > 2 ? "s" : "") : ""}</span></div>`;
-    setTimeout(() => { document.body.appendChild(t); setTimeout(() => t.remove(), 5600); }, 900);
+  if (window.UI && UI.celebrer && dessins.length === INS.length) {
+    if (neufs.length) setTimeout(() => UI.celebrer(neufs.map(k => [k, INS[k][0], INS[k][1]])), 1100);   // nouveaux insignes : célébration, un par un
+    document.querySelectorAll(".insigne.gagne").forEach((li, n) => {                               // un clic rejoue la célébration d'un insigne déjà gagné
+      const k = [...document.querySelectorAll(".insigne")].indexOf(li);
+      li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-label", INS[k][0] + " : rejouer la célébration");
+      const rejouer = () => UI.celebrer([[k, INS[k][0], INS[k][1]]], true);
+      li.addEventListener("click", rejouer); li.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); rejouer(); } });
+    });
   }
   UIok();
 }

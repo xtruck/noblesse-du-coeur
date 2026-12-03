@@ -50,6 +50,54 @@
     + '<radialGradient id="gmFace" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#f1e6c6"/><stop offset="1" stop-color="#d8c284"/></radialGradient></defs></svg>');
   const MEDAILLONS = INSIGNES.map(v => { const corps = v.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
     return `<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="url(#gmOr)"/><circle cx="32" cy="32" r="25.5" fill="url(#gmBord)"/><circle cx="32" cy="32" r="23.5" fill="url(#gmFace)"/><circle cx="32" cy="32" r="23.5" fill="none" stroke="#7a520f" stroke-opacity=".35" stroke-width=".8"/><g transform="translate(14 14.5) scale(1.5)">${corps}</g><path d="M11.5 26a22 22 0 0 1 41 0c-9-6-32-6-41 0z" fill="#fff" fill-opacity=".42"/></svg>`; });
+  /* Célébration d'un insigne gagné : plein écran, UNE animation propre à chaque insigne (15) + une gerbe de particules assortie.
+     celebrer([[indice, titre, texte], …]) ; plusieurs insignes à la suite. Échap ou le bouton ferment. Mouvement réduit : l'insigne apparaît sans animation. */
+  const GERBES = [   // [couleurs, mode (rayon | monte | chute), forme (rond | rect | losange)]
+    [["#f77f00", "#ff9a3c", "#ffd2a1"], "monte", "losange"], [["#009e60", "#7ccf8f", "#c9f0d3"], "monte", "rond"],
+    [["#d9a21b", "#fbe9a6", "#fff"], "rayon", "losange"], [["#7a4b1f", "#009e60", "#d9a21b"], "monte", "rond"],
+    [["#14472f", "#fff", "#d9a21b"], "rayon", "rond"], [["#f77f00", "#fff", "#009e60"], "chute", "rond"],
+    [["#f77f00", "#ffd24a", "#ff5a1f"], "monte", "rond"], [["#009e60", "#7ccf8f", "#fff"], "monte", "losange"],
+    [["#009e60", "#14472f", "#fff"], "rayon", "rond"], [["#d9a21b", "#fbe9a6", "#f77f00"], "chute", "losange"],
+    [["#d9a21b", "#f77f00", "#fff"], "chute", "losange"], [["#fff", "#009e60", "#f77f00"], "chute", "rect"],
+    [["#f77f00", "#fff", "#009e60"], "chute", "rect"], [["#6f7d76", "#d9a21b", "#fff"], "rayon", "rond"],
+    [["#f77f00", "#7a4b1f", "#d9a21b"], "rayon", "rond"]
+  ];
+  const fileCel = []; let celEnCours = false;
+  function gerbe(zone, k) {
+    const [couleurs, mode, forme] = GERBES[k] || GERBES[0], W = innerWidth, H = innerHeight, n = mode === "chute" ? 46 : 34;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("i"), c = couleurs[i % couleurs.length], r = Math.random;
+      let x0 = 0, y0 = 0, x1, y1;
+      if (mode === "rayon") { const a = r() * Math.PI * 2, d = 120 + r() * Math.min(W, H) * .42; x1 = Math.cos(a) * d; y1 = Math.sin(a) * d; }
+      else if (mode === "monte") { x0 = (r() - .5) * 120; y0 = 60; x1 = x0 + (r() - .5) * 220; y1 = -(180 + r() * 260); }
+      else { x0 = (r() - .5) * W * .9; y0 = -H * .5; x1 = x0 + (r() - .5) * 90; y1 = H * .55; }
+      p.style.cssText = `--c:${c};--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--r:${Math.round((r() - .5) * 900)}deg;--dl:${(r() * .5).toFixed(2)}s;--t:${(1.6 + r() * 1.1).toFixed(2)}s;`
+        + (forme === "rect" ? "--w:7px;--h:13px;--br:2px;" : forme === "losange" ? "--w:10px;--h:10px;--br:2px;" : `--w:${6 + Math.round(r() * 6)}px;--h:${6 + Math.round(r() * 6)}px;`)
+        + (forme === "losange" ? "rotate:45deg;" : "");
+      zone.appendChild(p);
+    }
+  }
+  function celebrer(liste, rejeu) {
+    if (!liste || !liste.length) return;
+    fileCel.push(...liste); if (!celEnCours) suivante(rejeu);
+  }
+  function suivante(rejeu) {
+    const e = fileCel.shift(); if (!e) { celEnCours = false; return; }
+    celEnCours = true;
+    const [k, titre, texte] = e, medaille = (UI.insignes || [])[k]; if (!medaille) { celEnCours = false; return; }
+    const apres = document.activeElement, reste = fileCel.length;
+    const o = document.createElement("div"); o.className = "cel"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Insigne gagné : " + titre);
+    o.innerHTML = `<div class="cel-parts" aria-hidden="true"></div><div class="cel-carte"><div class="cel-scene an-${k}" aria-hidden="true"><span class="cel-halo"></span><span class="cel-medaille">${medaille}</span><span class="cel-brille"></span></div>
+      <p class="cel-sur">${rejeu ? "Ton insigne" : "Nouvel insigne !"}</p><h3></h3><p class="cel-texte"></p><button type="button" class="btn or">${reste ? "Insigne suivant" : "Super !"}</button></div>`;
+    o.querySelector("h3").textContent = titre; o.querySelector(".cel-texte").textContent = texte;
+    document.body.appendChild(o); document.body.classList.add("cel-ouvert");
+    const bouton = o.querySelector(".btn");
+    const fermer = () => { document.removeEventListener("keydown", cle); o.classList.add("cel-sortie"); setTimeout(() => { o.remove(); document.body.classList.remove("cel-ouvert"); if (apres && apres.focus) try { apres.focus(); } catch (x) {} suivante(rejeu); }, reduit ? 0 : 280); };
+    const cle = ev => { if (ev.key === "Escape") fermer(); else if (ev.key === "Tab") { ev.preventDefault(); bouton.focus(); } };
+    document.addEventListener("keydown", cle); bouton.addEventListener("click", fermer); o.addEventListener("click", ev => { if (!ev.target.closest(".cel-carte")) fermer(); });
+    bouton.focus();
+    if (!reduit) setTimeout(() => gerbe(o.querySelector(".cel-parts"), k), 380);
+  }
   if (!reduit) document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest(".btn, .lancer-video"); if (!b || b.disabled) return;
     for (let i = 0; i < 6; i++) {
@@ -64,7 +112,8 @@
 
   const UI = window.UI = {
     reduit,
-    insignes: MEDAILLONS,                                              // les six insignes dessinés (réutilisés par « Mes insignes »)
+    insignes: MEDAILLONS,
+    celebrer,                                                        // célébration plein écran d'un insigne gagné                                              // les six insignes dessinés (réutilisés par « Mes insignes »)
 
     /* avancement du ruban du préchargeur (0 à 1) */
     etape(p) { const pre = $("#pre"); if (pre) pre.style.setProperty("--p", p); },
