@@ -1002,3 +1002,15 @@ body.cel-ouvert{overflow:hidden}
 .insigne.gagne{cursor:pointer}
 .insigne.gagne:focus-visible{outline:3px solid var(--or-texte);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cel,.cel *,.cel *::before,.cel *::after{animation:none!important}.cel-parts{display:none}}
+
+/* accueil : étapes illustrées par des médaillons, reliées par un fil doré */
+.pas li{overflow:visible;transition:transform var(--d-normal) var(--ease),box-shadow var(--d-normal) var(--ease)}
+.pas li:hover{transform:translateY(-4px);box-shadow:var(--ombre-haute)}
+.pas-med{position:relative;display:inline-block;margin:-46px 0 8px;line-height:0}
+.pas-med svg{width:78px;height:78px;display:block;filter:drop-shadow(0 6px 8px rgba(120,80,0,.35))}
+.pas-med b{position:absolute;right:-6px;bottom:-2px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--vert);color:#fff;font:700 14px var(--sans);border:2px solid var(--blanc);box-shadow:0 3px 8px rgba(12,46,31,.3)}
+.pas li:hover .pas-med svg{animation:pas-saute .7s var(--ease)}
+@keyframes pas-saute{0%{transform:translateY(0)}35%{transform:translateY(-8px) rotate(-4deg)}70%{transform:translateY(0) rotate(2deg)}100%{transform:none}}
+.pas{padding-top:34px}
+@media (min-width:700px){.pas li:not(:last-child)::after{content:"";position:absolute;top:-6px;left:calc(50% + 52px);width:calc(100% - 104px + 18px);height:0;border-top:3px dotted var(--or-clair);opacity:.9;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.pas li:hover{transform:none}.pas li:hover .pas-med svg{animation:none}}

@@ -693,6 +693,8 @@ const INSTALLER = `<button type="button" class="btn sec installer" hidden>Instal
 function brancherInstaller() { document.querySelectorAll(".installer").forEach(b => { b.hidden = !inviteInstall; b.onclick = async () => { if (!inviteInstall) return; inviteInstall.prompt(); await inviteInstall.userChoice.catch(() => {}); inviteInstall = null; b.hidden = true; }; }); }
 
 /* ---------------- accueil public ---------------- */
+/* Médaillon d'une étape de l'accueil : l'insigne (drapeau, pousse, certificat) avec son numéro ; repli sur le numéro seul si les insignes ne sont pas chargés. */
+const etapeMed = (k, n) => (window.UI && UI.insignes && UI.insignes[k]) ? `<span class="pas-med" aria-hidden="true">${UI.insignes[k]}<b>${n}</b></span>` : `<i>${n}</i>`;
 function renderAccueil() {
   document.title = "La Noblesse du Cœur — Programme éducatif de sensibilisation citoyenne";
   const p = profil(), nom = prenomDe(p);
@@ -706,9 +708,9 @@ function renderAccueil() {
       ${p ? `<div class="actions"><a class="btn" href="espace.html">Entrer dans mon espace</a><a class="btn sec" href="commencer.html">Ce n'est pas moi</a>${INSTALLER}</div>` : CARTES_PROFIL}</div></section>
     <section class="bande sable" id="parcours"><div class="wrap"><div class="etape-tete"><div><h2>Ton parcours en <em>trois étapes</em></h2><p>Simple, rapide, et tes résultats arrivent directement à l'équipe du programme.</p></div></div>
       <ol class="pas">
-        <li style="--k:0"><i>1</i><h3>Je m'inscris</h3><p>J'indique mon école, ma classe et mon nom : une minute suffit.</p></li>
-        <li style="--k:1"><i>2</i><h3>J'étudie, module par module</h3><p>Pour chaque module : le cours, puis son auto-évaluation avec la correction expliquée.</p></li>
-        <li style="--k:2"><i>3</i><h3>Je passe les examens finaux</h3><p>Un examen à la fin de chaque axe, corrigé automatiquement. Je peux les repasser, et je reçois mon certificat après les deux.</p></li></ol>
+        <li style="--k:0">${etapeMed(12, 1)}<h3>Je m'inscris</h3><p>J'indique mon école, ma classe et mon nom : une minute suffit.</p></li>
+        <li style="--k:1">${etapeMed(7, 2)}<h3>J'étudie, module par module</h3><p>Pour chaque module : le cours, puis son auto-évaluation avec la correction expliquée.</p></li>
+        <li style="--k:2">${etapeMed(11, 3)}<h3>Je passe les examens finaux</h3><p>Un examen à la fin de chaque axe, corrigé automatiquement. Je peux les repasser, et je reçois mon certificat après les deux.</p></li></ol>
       <div class="actions" style="justify-content:center">${INSTALLER}</div></div></section>
     <section class="bande" id="asynchrone"><div class="wrap"><div class="etape-tete"><div><h2>Une formation <em>asynchrone</em></h2><p>Tu avances à ton rythme, où que tu sois.</p></div></div>
       <div class="pas">
