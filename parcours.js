@@ -74,9 +74,14 @@ function confortVideo(v) {
   const cle = "ndc_lecture:" + (v.querySelector("source") || v).getAttribute("src");
   let memo = {}; try { memo = JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) {}
   const garder = () => { try { localStorage.setItem(cle, JSON.stringify(memo)); } catch (e) {} };
+  const pastille = t => {                                                  // « Reprise à 2:15 » : petite pastille qui s'efface seule
+    const c = v.closest(".video-cadre"); if (!c) return;
+    const p = document.createElement("div"); p.className = "reprise"; p.setAttribute("role", "status");
+    p.textContent = "▶ Reprise à " + Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); c.appendChild(p); setTimeout(() => p.remove(), 4400);
+  };
   v.addEventListener("loadedmetadata", () => {
     if (memo.v > 0 && memo.v !== 1) v.playbackRate = memo.v;
-    if (memo.t > 5 && memo.t < v.duration - 8) v.currentTime = memo.t;      // reprise, sauf au tout début ou presque à la fin
+    if (memo.t > 5 && memo.t < v.duration - 8) { v.currentTime = memo.t; pastille(memo.t); }      // reprise, sauf au tout début ou presque à la fin
   }, { once: true });
   let dernier = 0;
   const noter = () => { if (v.currentTime > 5) { memo.t = Math.floor(v.currentTime); garder(); } };      // jamais de position « presque zéro » : elle écraserait une bonne reprise
