@@ -22,13 +22,22 @@
     pre.prepend(f);
   })();
 
-  /* Petite pluie d'emojis aux couleurs du programme au clic sur un bouton : un clin d'œil, jamais sur les champs ni la vidéo */
+  /* Pluie d'insignes dessinés pour le programme, un par valeur : fraternité, écocitoyenneté, réussite, racines, prévention, inclusion.
+     Aplats nets orange / vert / or (couleurs du drapeau), lisibles dès 26 px. Jamais sur les champs ni la vidéo. */
+  const V = (corps) => `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">${corps}</svg>`;
+  const INSIGNES = [
+    V('<path fill="#f77f00" d="M12 21.5C5.2 16.6 2.5 13.2 2.5 9.2 2.5 6.1 4.8 3.9 7.6 3.9c1.9 0 3.5 1 4.4 2.6.9-1.6 2.5-2.6 4.4-2.6 2.8 0 5.1 2.2 5.1 5.3 0 4-2.7 7.4-9.5 12.3z"/><path fill="#fff" fill-opacity=".55" d="M6.4 8.3c.3-1.1 1.2-1.8 2.3-1.9-.9.5-1.5 1.2-1.7 2.3z"/>'),
+    V('<path fill="#009e60" d="M20.5 3.5C11 3.2 4.5 8 4.5 14.6c0 1.6.5 2.9 1.3 3.9C7 19.600 8.700 20.200 10.600 20.200 17 20.200 20.800 14 20.500 3.500z"/><path fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" d="M5.500 20C8 14.500 11.500 11 16.500 8.200"/>'),
+    V('<path fill="#d9a21b" d="M12 2.2l2.800 6 6.500.8-4.800 4.500 1.300 6.500L12 16.700 6.200 20l1.300-6.500L2.700 9l6.500-.8z"/><path fill="#fff" fill-opacity=".5" d="M12 5.500l1.400 3.400-1.400-.3-1.400.3z"/>'),
+    V('<path fill="#7a4b1f" d="M10.500 21l.6-7.500-3-2.600 1.600-.6 1.900 1.300V9.500l1.400-.4v3.100l2-1.400 1.400.7-2.900 2.700.6 7.500z"/><ellipse cx="12" cy="7.500" rx="9" ry="4.600" fill="#009e60"/><ellipse cx="9" cy="6.300" rx="3.200" ry="1.500" fill="#fff" fill-opacity=".3"/>'),
+    V('<path fill="#14472f" d="M12 2.300l8 3v6.300c0 4.800-3.300 8.300-8 10.100-4.700-1.800-8-5.300-8-10.100V5.300z"/><path fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M8 12.200l3 3 5.200-6"/>'),
+    V('<circle cx="8.500" cy="12" r="6" fill="#f77f00"/><circle cx="15.500" cy="12" r="6" fill="#009e60" fill-opacity=".92"/><path fill="#fff" fill-opacity=".9" d="M12 7.100a6 6 0 0 1 0 9.800 6 6 0 0 1 0-9.800z"/>')
+  ];
   if (!reduit) document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest(".btn, .lancer-video"); if (!b || b.disabled) return;
-    const jeu = ["🌿", "✨", "💛", "🇨🇮", "🌳", "🤝"];
     for (let i = 0; i < 6; i++) {
-      const s = document.createElement("span"); s.className = "emo"; s.setAttribute("aria-hidden", "true"); s.textContent = jeu[(i + Math.floor(Math.random() * jeu.length)) % jeu.length];
-      s.style.cssText = `--x:${e.clientX - 11}px;--y:${e.clientY - 11}px;--dx:${Math.round((Math.random() - .5) * 120)}px;--dy:${Math.round(Math.random() * 60)}px;--r:${Math.round((Math.random() - .5) * 50)}deg;animation-delay:${i * 40}ms`;
+      const s = document.createElement("span"); s.className = "emo"; s.setAttribute("aria-hidden", "true"); s.innerHTML = INSIGNES[(i + Math.floor(Math.random() * INSIGNES.length)) % INSIGNES.length];
+      s.style.cssText = `--x:${e.clientX - 14}px;--y:${e.clientY - 14}px;--dx:${Math.round((Math.random() - .5) * 130)}px;--dy:${Math.round(Math.random() * 60)}px;--r:${Math.round((Math.random() - .5) * 60)}deg;animation-delay:${i * 40}ms`;
       document.body.appendChild(s); setTimeout(() => s.remove(), 1500);
     }
   }, true);

@@ -871,7 +871,7 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .video-cadre:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(12,46,31,.08),0 30px 64px rgba(12,46,31,.2)}
 .lancer-video span{display:inline-block;animation:battement 1.8s var(--ease-net) infinite}
 /* pluie d'emojis au clic sur un bouton (ui.js) */
-.emo{position:fixed;z-index:9999;left:0;top:0;pointer-events:none;font-size:22px;line-height:1;opacity:0;will-change:transform,opacity;animation:emo-vol 1.1s var(--ease) forwards}
+.emo{position:fixed;z-index:9999;left:0;top:0;pointer-events:none;width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(12,46,31,.25));opacity:0;will-change:transform,opacity;animation:emo-vol 1.1s var(--ease) forwards}
 @keyframes emo-vol{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 90px - var(--dy))) scale(1.15) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.btn::after,.lancer-video span{animation:none;transition:none}.item:hover,.video-cadre:hover{transform:none}.emo{display:none}}
 
