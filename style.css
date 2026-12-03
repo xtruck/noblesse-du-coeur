@@ -862,7 +862,6 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .btn:hover::after{transform:translateX(120%)}
 .btn:active{transform:translateY(1px) scale(.975);box-shadow:0 3px 10px rgba(12,46,31,.2);transition-duration:.08s}
 .carte-profil{transition:transform var(--d-normal) var(--ease),box-shadow var(--d-normal) var(--ease),border-color var(--d-normal)}
-.carte-profil:hover{box-shadow:var(--ombre-haute),0 0 0 4px rgba(217,181,110,.22)}
 .carte-profil:active{transform:translateY(-2px) scale(.99)}
 .item{transition:background-color var(--d-fast),transform var(--d-normal) var(--ease)}
 .item:hover{transform:translateX(4px)}
@@ -876,9 +875,6 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 @keyframes emo-vol{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 90px - var(--dy))) scale(1.15) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.btn::after,.lancer-video span{animation:none;transition:none}.item:hover,.video-cadre:hover{transform:none}.emo{display:none}}
 
-/* halo doré qui suit le pointeur */
-.carte-profil::after,.item::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(217,181,110,.28),transparent 70%);transition:opacity var(--d-normal)}
-.carte-profil:hover::after,.item:hover::after{opacity:1}
 .item{overflow:hidden}
 /* trait doré qui se dessine sous les titres de section */
 .bande h2::after,.ouverture h1::after{content:"";display:block;width:56px;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--or),var(--or-clair));transform:scaleX(0);transform-origin:left;animation:trait-dore .9s .35s var(--ease) forwards}

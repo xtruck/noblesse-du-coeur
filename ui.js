@@ -33,12 +33,6 @@
     }
   }, true);
 
-  /* Halo doré qui suit le pointeur sur les cartes (variables --mx / --my lues par le CSS) */
-  if (!reduit && matchMedia("(hover:hover)").matches) document.addEventListener("pointermove", e => {
-    const c = e.target.closest && e.target.closest(".carte-profil, .item, .video-cadre"); if (!c) return;
-    const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
-  }, { passive: true });
-
   let secours = setTimeout(() => UI.pret(), 4000);                   // quoi qu'il arrive, la page apparaît au bout de 4 s
   let deja = false;
 
