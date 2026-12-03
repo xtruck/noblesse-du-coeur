@@ -675,9 +675,9 @@ const profilDepuis = (type, d, res) => type === "eleve"
   ? { type, etab: d.etablissement, nom: d.nom, prenom: d.prenom, classe: d.classe, numero: (res && res.numero) || "" }
   : { type, nom: d.nom, prenom: d.prenom, ville: d.ville, tel: d.tel || "", formation: d.formation || "", structure: d.structure || "", numero: (res && res.numero) || "" };
 const prenomDe = p => String((p && (p.prenom || p.nom)) || "").trim().split(/\s+/)[0];
-const ICONE = {
-  eleve: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8 4 18l20 10 20-10L24 8z"/><path d="M12 24v10c0 3 6 6 12 6s12-3 12-6V24"/><path d="M44 18v12"/></svg>',
-  participant: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 38c0-8 5-13 12-13s12 5 12 13"/><path d="M29 27c6-1 14 2 14 11"/></svg>'
+const ICONE = {   // illustrations dessinées pour le site (aplats orange / vert / or), classe « ill » : pas de trait hérité
+  eleve: '<svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><path fill="#1f6b45" d="M11 22.5V31c0 3.200 5.800 6 13 6s13-2.800 13-6v-8.500L24 29z"/><path fill="#14472f" d="M24 7 3.500 16.500 24 26l20.500-9.500z"/><path fill="#fff" fill-opacity=".28" d="M24 9.500 9 16.500l15 4.200z"/><rect x="40.800" y="17.500" width="2.600" height="13" rx="1.300" fill="#d9a21b"/><circle cx="42.100" cy="32.600" r="2.800" fill="#f77f00"/></svg>',
+  participant: '<svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><circle cx="10.500" cy="19" r="5" fill="#009e60"/><path fill="#009e60" d="M.500 40c0-6 4-10 10-10 2 0 3.800.5 5 1.300-3 2-5 5.500-5.500 8.700z"/><circle cx="37.500" cy="19" r="5" fill="#d9a21b"/><path fill="#d9a21b" d="M47.500 40c0-6-4-10-10-10-2 0-3.800.5-5 1.300 3 2 5 5.500 5.500 8.700z"/><path fill="#f77f00" stroke="#fff" stroke-width="1.600" stroke-linejoin="round" d="M11.500 41c0-7.500 5-12.500 12.500-12.500S36.500 33.500 36.500 41z"/><circle cx="24" cy="15" r="6.500" fill="#f77f00" stroke="#fff" stroke-width="1.600"/></svg>'
 };
 const CARTES_PROFIL = `<div class="profils">
   <a class="carte-profil" href="commencer.html?p=eleve" style="--k:0"><span class="pic">${ICONE.eleve}</span><h3>Je suis <em>élève</em></h3>

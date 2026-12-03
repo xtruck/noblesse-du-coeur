@@ -485,8 +485,9 @@ fieldset.bloc{margin:0 0 20px;min-width:0}
 .carte-profil::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--or),var(--or-clair),var(--or));transform:scaleX(.18);transform-origin:left;transition:transform .6s var(--ease)}
 .carte-profil:hover,.carte-profil:focus-visible{transform:translateY(-6px);box-shadow:var(--ombre-haute);border-color:var(--or-filet)}
 .carte-profil:hover::before,.carte-profil:focus-visible::before{transform:scaleX(1)}
-.carte-profil .pic{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:var(--vert-pale);color:var(--vert);transition:transform .5s var(--ease)}
+.carte-profil .pic{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:var(--or-pale);color:var(--vert);transition:transform .5s var(--ease)}
 .carte-profil:hover .pic{transform:rotate(-6deg) scale(1.08)}
+.carte-profil .pic svg.ill{stroke:none;width:50px;height:50px}
 .carte-profil .pic svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .carte-profil h3{font:400 clamp(26px,5vw,32px)/1.1 var(--serif);color:var(--vert);margin:0}
 .carte-profil h3 em{color:var(--or-texte)}
