@@ -67,10 +67,39 @@ function blocSupports(pdf, taille, video, finTest) {
         <button type="button" class="rejouer" id="rejouer">Revoir la vidéo</button></div>
       ${video[2] ? `<p class="mention">${esc(video[2])}</p>` : ""}</div>` : ""}`;
 }
+/* Confort de lecture, commun aux deux lecteurs : reprise là où l'élève s'était arrêté (par vidéo, sur cet appareil),
+   vitesse de lecture mémorisée, raccourcis clavier (espace, flèches, F). Tout est facultatif : sans stockage, la vidéo se lit comme avant. */
+function confortVideo(v) {
+  if (!v) return;
+  const cle = "ndc_lecture:" + (v.querySelector("source") || v).getAttribute("src");
+  let memo = {}; try { memo = JSON.parse(localStorage.getItem(cle)) || {}; } catch (e) {}
+  const garder = () => { try { localStorage.setItem(cle, JSON.stringify(memo)); } catch (e) {} };
+  v.addEventListener("loadedmetadata", () => {
+    if (memo.v > 0 && memo.v !== 1) v.playbackRate = memo.v;
+    if (memo.t > 5 && memo.t < v.duration - 8) v.currentTime = memo.t;      // reprise, sauf au tout début ou presque à la fin
+  }, { once: true });
+  let dernier = 0;
+  const noter = () => { if (v.currentTime > 5) { memo.t = Math.floor(v.currentTime); garder(); } };      // jamais de position « presque zéro » : elle écraserait une bonne reprise
+  v.addEventListener("timeupdate", () => { const n = Date.now(); if (n - dernier < 3000) return; dernier = n; noter(); });
+  v.addEventListener("pause", noter);
+  v.addEventListener("ratechange", () => { memo.v = v.playbackRate; garder(); });
+  v.addEventListener("ended", () => { memo.t = 0; garder(); });
+  document.addEventListener("keydown", e => {
+    if (!v.isConnected || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test((e.target.tagName || ""))) return;
+    if (v.offsetParent === null) return;                                    // vidéo cachée : on ne réagit pas
+    const k = e.key;
+    if (k === " " || k === "k") { e.preventDefault(); v.paused ? v.play().catch(() => {}) : v.pause(); }
+    else if (k === "ArrowRight") { e.preventDefault(); v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 10); }
+    else if (k === "ArrowLeft") { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - 10); }
+    else if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else if (v.requestFullscreen) v.requestFullscreen(); }
+  });
+}
+
 function brancherSupports(quandVu, passerTest) {
   ["ouvrir-cours", "telecharger-cours", "fin-pdf"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("click", quandVu); });
   const bv = $("#voir-video"); if (!bv) return;
   const cadre = $("#cadre-video"), v = $("#la-video"), fin = $("#fin-video");
+  confortVideo(v);
   bv.onclick = () => { cadre.hidden = false; v.preload = "auto"; cadre.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "center" }); const r = v.play(); if (r && r.catch) r.catch(() => {}); };
   v.addEventListener("play", () => { fin.hidden = true; });
   v.addEventListener("ended", () => { quandVu(); fin.hidden = false; });
@@ -87,6 +116,7 @@ function blocVideoUne(video, titre) {
 }
 function brancherVideoUne(apres, dejaVu) {
   const v = $("#la-video"), suite = $("#apres-video"), lancer = $("#lancer-video"); if (!v) return;
+  confortVideo(v);
   let fini = false;
   const montrer = () => { if (fini) return; fini = true; apres(); if (suite) { suite.hidden = false; suite.scrollIntoView({ behavior: sansMouvement() ? "auto" : "smooth", block: "start" }); } };
   v.addEventListener("ended", montrer);
