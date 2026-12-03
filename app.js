@@ -872,7 +872,7 @@ const BIBLIO = [
   { id: "axe1", axe: "Axe 1 · L'art de la paix", intro: "Savoir-vivre, politesse, civisme et vivre ensemble : les 4 modules de l'Axe 1.", docs: [
     ["axe1-art-de-la-paix", "Le cours : L'art de la paix", "Les 4 modules de l'Axe 1.", "23 Mo"],
     ["axe1-guide-ambassadeur", "Guide : L'art de la dignité", "Guide de l'Ambassadeur de la Paix, de la Fraternité et de la Dignité.", "13 Mo"],
-    ["axe1-preserver-sa-vie", "Sensibilisation 1 : Préserver sa vie", "Document de sensibilisation, complément du cours.", "4 Mo"]] },
+    ["axe1-preserver-sa-vie", "Module 5, partie 1 : Prévention et protection de la vie", "Document de sensibilisation, complément du cours.", "4 Mo"]] },
   { id: "axe2", axe: "Axe 2 · L'art de l'impact", intro: "Influence, éthique, réseaux sociaux et liberté d'expression : les 6 modules de l'Axe 2.", docs: [
     ["axe2-cours", "Le cours : L'art de l'impact", "Les 6 modules de l'Axe 2.", "29 Mo"],
     ["axe2-manuel-droit-numerique", "Manuel de l'élève : Droit numérique", "Droit numérique et citoyenneté digitale.", "13 Mo"],
@@ -881,7 +881,7 @@ const BIBLIO = [
 ];
 /* Vidéos des modules : [fichier, affiche, mention]. Elles s'ouvrent dans la page du module (parcours.html), avec le PDF et le test. */
 const videoSite = nom => [`video/${nom}.mp4`, `video/${nom}.jpg`];
-const VIDEO_MODULE = { a1m1: videoSite("module1"), a1m2: videoSite("module2"), a1m3: videoSite("module3"), eco3: videoSite("ecocitoyennete3"), eco4: videoSite("ecocitoyennete4"), eco5: videoSite("ecocitoyennete5"), a2m1: ["https://xtruck.github.io/noblesse-videos/axe2-module1.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module1.jpg"], a2m2: ["https://xtruck.github.io/noblesse-videos/axe2-module2.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module2.jpg"], a2m3: ["https://xtruck.github.io/noblesse-videos/axe2-module3.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module3.jpg"], a2m4: ["https://xtruck.github.io/noblesse-videos/axe2-module4.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module4.jpg"], a2m5: ["https://xtruck.github.io/noblesse-videos/axe2-module5.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module5.jpg"], a2m6: ["https://xtruck.github.io/noblesse-videos/axe2-module6.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module6.jpg"], a1m4: videoSite("module4") };
+const VIDEO_MODULE = { a1m1: videoSite("module1"), a1m2: videoSite("module2"), a1m3: videoSite("module3"), eco3: videoSite("ecocitoyennete3"), eco4: videoSite("ecocitoyennete4"), eco5: videoSite("ecocitoyennete5"), a2m1: ["https://xtruck.github.io/noblesse-videos/axe2-module1.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module1.jpg"], a2m2: ["https://xtruck.github.io/noblesse-videos/axe2-module2.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module2.jpg"], a2m3: ["https://xtruck.github.io/noblesse-videos/axe2-module3.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module3.jpg"], a2m4: ["https://xtruck.github.io/noblesse-videos/axe2-module4.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module4.jpg"], a2m5: ["https://xtruck.github.io/noblesse-videos/axe2-module5.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module5.jpg"], a2m6: ["https://xtruck.github.io/noblesse-videos/axe2-module6.mp4", "https://xtruck.github.io/noblesse-videos/axe2-module6.jpg"], a1m4: videoSite("module4"), a1m5: videoSite("sensibilisation") };
 const ECO_MODULES = [1, 2, 3, 4, 5].map(n => ({ n, id: "eco" + n, pdf: "ecocitoyennete-module-" + n, couv: "couv-ecocitoyennete-module-" + n }));
 BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academy", intro: "Vivre en harmonie avec la nature : les 5 modules de la formation à l'écocitoyenneté.", docs: [
   ["ecocitoyennete-module-1", "Module 1 : L'art de l'écocitoyenneté", "Vivre en harmonie avec la nature.", "8 Mo"],
@@ -890,7 +890,7 @@ BIBLIO.push({ id: "eco", libre: true, axe: "Écocitoyenneté · BMT Green Academ
   ["ecocitoyennete-module-4", "Module 4 : L'art d'agir pour un environnement sain", "Propreté, déchets et créativité écologique.", "8 Mo"],
   ["ecocitoyennete-module-5", "Module 5 : L'art de l'engagement écocitoyen", "Devenir acteur du changement.", "8 Mo"]] });
 const coursAxe = id => (BIBLIO.find(c => c.id === id) || BIBLIO[0]).docs[0];
-const coursModule = m => { const i = IMG_MODULE[m.id] || {}; return i.doc ? [i.doc, "Sensibilisation 1 : Préserver sa vie", "", i.taille] : coursAxe(m.axeId); };   // le PDF propre au module, sinon le cours de l'axe
+const coursModule = m => { const i = IMG_MODULE[m.id] || {}; return i.doc ? [i.doc, "Module 5, partie 1 : Prévention et protection de la vie", "", i.taille] : coursAxe(m.axeId); };   // le PDF propre au module, sinon le cours de l'axe
 function renderBibliotheque() {
   const p = profil();
   if (!p) { location.replace("commencer.html"); return; }
