@@ -907,3 +907,12 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .toast-ins span:not(.ins-dessin){font:500 13px var(--sans);color:var(--or-clair)}
 @keyframes toast-ins{0%{opacity:0;transform:translate(-50%,24px) scale(.92)}8%,88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,12px)}}
 @media (prefers-reduced-motion:reduce){.toast-ins{animation:none}.toast-ins .ins-dessin svg{animation:none}}
+
+.devise-ci{margin:4px 0 14px;font:600 13px/1.4 var(--sans);color:var(--gris);padding-left:12px;border-left:3px solid transparent;border-image:linear-gradient(180deg,var(--orange),#fff,var(--ci-vert)) 1}
+@media (min-width:700px){.insignes{grid-template-columns:repeat(5,1fr)}}
+
+/* illustration de savane : baobab et soleil doré (en-tête de « Mon espace ») */
+.qtete{position:relative;overflow:hidden}
+.qtete::after{content:"";position:absolute;right:0;bottom:0;width:min(560px,100%);height:100%;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 260'><circle cx='360' cy='92' r='50' fill='%23d9b56e' fill-opacity='.5'/><circle cx='360' cy='92' r='72' fill='none' stroke='%23d9b56e' stroke-opacity='.22' stroke-width='2'/><path d='M0 260V205Q130 150 270 192T520 168V260z' fill='%23ffffff' fill-opacity='.07'/><path d='M0 260V228Q150 190 300 222T520 206V260z' fill='%23000000' fill-opacity='.2'/><path d='M424 232c3-34 1-64-8-92h48c-9 28-11 58-8 92z' fill='%23000000' fill-opacity='.34'/><ellipse cx='440' cy='128' rx='66' ry='24' fill='%23000000' fill-opacity='.34'/><ellipse cx='402' cy='114' rx='34' ry='15' fill='%23000000' fill-opacity='.34'/><ellipse cx='482' cy='112' rx='30' ry='14' fill='%23000000' fill-opacity='.34'/><path d='M250 70q8-9 16 0M280 52q7-8 14 0M236 96q6-7 12 0' fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' stroke-linecap='round'/></svg>") right bottom/contain no-repeat;opacity:.9;pointer-events:none}
+.qtete-in{position:relative;z-index:1}
+@media (max-width:699px){.qtete::after{width:78%;height:78%;opacity:.5}}

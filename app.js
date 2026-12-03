@@ -948,7 +948,16 @@ function renderEspace() {
     ["Excellence", "Obtiens " + SEUIL_EXCELLENCE + " % ou plus à une auto-évaluation.", () => excellent],
     ["Racines", "Termine tous les modules de l'Axe 1.", () => EP1.pret],
     ["Protecteur(trice)", "Valide le module « Préserver sa vie ».", () => (B.best.a1m5 || 0) >= SEUIL_QUIZ],
-    ["Solidaire", "Termine tous les modules de l'Axe 2.", () => EP2.pret]
+    ["Solidaire", "Termine tous les modules de l'Axe 2.", () => EP2.pret],
+    ["En marche", "Valide 5 modules.", n => n >= 5],
+    ["Progression", "Fais l'évaluation initiale puis l'évaluation finale.", () => !!(E.eval_avant && E.eval_apres)],
+    ["Éco-champion", "Valide les 5 modules de la formation écocitoyenne.", () => ECO.pret],
+    ["Examen Axe 1", "Réussis l'examen final de l'Axe 1.", () => examenReussi(1)],
+    ["Ambassadeur", "Réussis les deux examens finaux.", () => examenReussi(1) && examenReussi(2)],
+    ["Diplômé(e)", "Obtiens ton certificat d'Ambassadeur.", () => !!E.certificat],
+    ["Union", "Inscris-toi : tu rejoins le programme.", () => true],
+    ["Discipline", "Valide 3 modules.", n => n >= 3],
+    ["Travail", "Valide 8 modules.", n => n >= 8]
   ];
   const gagnesIdx = INS.map((i, k) => i[2](B.mods.filter(m => moduleValide(B.best, m)).length) ? k : -1).filter(k => k >= 0);
   const vusIns = store.get("ndc_ins_vus", []) || [], neufs = gagnesIdx.filter(k => !vusIns.includes(k));
@@ -956,7 +965,7 @@ function renderEspace() {
   const dessins = (window.UI && window.UI.insignes) || [];
   const nbModulesValides = B.mods.filter(m => moduleValide(B.best, m)).length;
   const gagnes = INS.filter(i => i[2](nbModulesValides)).length;
-  const insignes = dessins.length === INS.length ? `<h2 class="sec">Mes insignes <small class="compte-ins">${gagnes} sur ${INS.length}</small></h2><ul class="insignes">${INS.map((i, k) => { const ok = i[2](nbModulesValides);
+  const insignes = dessins.length === INS.length ? `<h2 class="sec">Mes insignes <small class="compte-ins">${gagnes} sur ${INS.length}</small></h2><p class="devise-ci">Union · Discipline · Travail : la devise de la Côte d'Ivoire, au cœur du programme.</p><ul class="insignes">${INS.map((i, k) => { const ok = i[2](nbModulesValides);
     return `<li class="insigne ${ok ? "gagne" : "verrou"}" style="--k:${k}"><span class="ins-dessin" aria-hidden="true">${dessins[k]}</span><b>${i[0]}</b><span>${ok ? "Gagné" : i[1]}</span><span class="sr-seul">${ok ? "insigne gagné" : "insigne à débloquer"}</span></li>`; }).join("")}</ul>` : "";
   const cible = actuelle >= 0 ? parcours[actuelle] : null;
   const suite = cible && cible.href && cible.apres !== false ? `<a class="continuer" href="${cible.href}"><span class="cont-eyebrow">Prochaine étape</span><b>${cible.t}</b><span>${cible.d}</span><i aria-hidden="true">→</i></a>` : "";
