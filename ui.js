@@ -22,6 +22,17 @@
     pre.prepend(f);
   })();
 
+  /* Petite pluie d'emojis aux couleurs du programme au clic sur un bouton : un clin d'œil, jamais sur les champs ni la vidéo */
+  if (!reduit) document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".btn, .lancer-video"); if (!b || b.disabled) return;
+    const jeu = ["🌿", "✨", "💛", "🇨🇮", "🌳", "🤝"];
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement("span"); s.className = "emo"; s.setAttribute("aria-hidden", "true"); s.textContent = jeu[(i + Math.floor(Math.random() * jeu.length)) % jeu.length];
+      s.style.cssText = `--x:${e.clientX - 11}px;--y:${e.clientY - 11}px;--dx:${Math.round((Math.random() - .5) * 120)}px;--dy:${Math.round(Math.random() * 60)}px;--r:${Math.round((Math.random() - .5) * 50)}deg;animation-delay:${i * 40}ms`;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1500);
+    }
+  }, true);
+
   let secours = setTimeout(() => UI.pret(), 4000);                   // quoi qu'il arrive, la page apparaît au bout de 4 s
   let deja = false;
 
