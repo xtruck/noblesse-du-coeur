@@ -47,6 +47,7 @@
 
   const UI = window.UI = {
     reduit,
+    insignes: INSIGNES,                                              // les six insignes dessinés (réutilisés par « Mes insignes »)
 
     /* avancement du ruban du préchargeur (0 à 1) */
     etape(p) { const pre = $("#pre"); if (pre) pre.style.setProperty("--p", p); },

@@ -940,6 +940,21 @@ function renderEspace() {
   const actuelle = parcours.findIndex(e => !e.fait);
   const etapeHtml = (e, n) => { const etat = e.fait ? "fait" : n === actuelle ? "en-cours" : "a-venir", ouvert = e.href && (e.apres === undefined || e.apres);
     return `<li class="etat-${etat}" style="--k:${n}"><span class="pastille">${e.fait ? "✓" : n + 1}</span><div><b>${e.t}</b><span>${e.d}</span></div>${ouvert && n > 0 ? `<a class="btn ${e.fait ? "sec" : "or"} petit" href="${e.href}">${e.fait ? "Revoir" : n === actuelle ? "Continuer" : "Ouvrir"}</a>` : e.apres === false ? "<span class=\"verrou\">Après les deux examens</span>" : ""}</li>`; };
+  /* « Mes insignes » : chaque insigne ne se débloque que par une vraie réussite (modules validés à 75 %, axes terminés, excellence). */
+  const ECO = ecoProgres(), excellent = B.mods.concat(modulesEco()).some(m => (B.best[m.id] || 0) >= SEUIL_EXCELLENCE);
+  const INS = [
+    ["Premier pas", "Valide ton premier module.", ensemble0 => ensemble0 >= 1],
+    ["Écocitoyen(ne)", "Valide un module de la formation écocitoyenne.", () => ECO.mods.some(m => moduleValide(B.best, m))],
+    ["Excellence", "Obtiens " + SEUIL_EXCELLENCE + " % ou plus à une auto-évaluation.", () => excellent],
+    ["Racines", "Termine tous les modules de l'Axe 1.", () => EP1.pret],
+    ["Protecteur(trice)", "Valide le module « Préserver sa vie ».", () => (B.best.a1m5 || 0) >= SEUIL_QUIZ],
+    ["Solidaire", "Termine tous les modules de l'Axe 2.", () => EP2.pret]
+  ];
+  const dessins = (window.UI && window.UI.insignes) || [];
+  const nbModulesValides = B.mods.filter(m => moduleValide(B.best, m)).length;
+  const gagnes = INS.filter(i => i[2](nbModulesValides)).length;
+  const insignes = dessins.length === INS.length ? `<h2 class="sec">Mes insignes <small class="compte-ins">${gagnes} sur ${INS.length}</small></h2><ul class="insignes">${INS.map((i, k) => { const ok = i[2](nbModulesValides);
+    return `<li class="insigne ${ok ? "gagne" : "verrou"}" style="--k:${k}"><span class="ins-dessin" aria-hidden="true">${dessins[k]}</span><b>${i[0]}</b><span>${ok ? "Gagné" : i[1]}</span><span class="sr-seul">${ok ? "insigne gagné" : "insigne à débloquer"}</span></li>`; }).join("")}</ul>` : "";
   const cible = actuelle >= 0 ? parcours[actuelle] : null;
   const suite = cible && cible.href && cible.apres !== false ? `<a class="continuer" href="${cible.href}"><span class="cont-eyebrow">Prochaine étape</span><b>${cible.t}</b><span>${cible.d}</span><i aria-hidden="true">→</i></a>` : "";
   const ensemble = B.mods.filter(m => moduleValide(B.best, m)).length;
@@ -948,6 +963,7 @@ function renderEspace() {
     <div class="qtete-anneau">${anneau(B.total ? ensemble / B.total : 0, ensemble + " / " + B.total, "petit")}<small>modules validés</small></div></div></section>
   <main class="wrap" id="contenu" tabindex="-1">
     ${suite}
+    ${insignes}
     <h2 class="sec">Ton parcours</h2><ol class="etapes-esp">${parcours.map(etapeHtml).join("")}</ol>
     <h2 class="sec">Support pédagogique</h2><div class="liste"><a class="item" href="bibliotheque.html"><span class="vignette pdf" aria-hidden="true"><b>PDF</b></span><span class="txt"><b>Bibliothèque</b><span>Les cours, le guide, le manuel, les fiches pratiques et les carnets de suivi.</span></span><span class="chev" aria-hidden="true"></span></a></div>
     ${EXPLICATION_ASYNCHRONE}

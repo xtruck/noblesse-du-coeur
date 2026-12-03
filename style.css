@@ -885,3 +885,17 @@ a.pole:hover,a.pole:focus-visible{transform:translateY(-3px);box-shadow:var(--om
 .reprise{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(12,46,31,.86);color:#fff;font:700 13px var(--sans);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.3);animation:reprise 4.2s var(--ease) forwards;pointer-events:none}
 @keyframes reprise{0%{opacity:0;transform:translateY(-10px) scale(.92)}10%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.bande h2::after,.ouverture h1::after{animation:none;transform:none}.reprise{animation:none;opacity:1}}
+
+/* « Mes insignes » : vitrine de réussites réelles */
+.compte-ins{font:700 13px var(--sans);color:var(--or-texte);margin-left:8px;white-space:nowrap}
+.insignes{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.insigne{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:16px 8px 14px;border-radius:var(--r);background:var(--blanc);border:1px solid var(--filet);box-shadow:var(--ombre);transition:transform var(--d-normal) var(--ease)}
+.insigne .ins-dessin svg{width:46px;height:46px;display:block}
+.insigne b{font:700 14px/1.25 var(--sans);color:var(--encre)}
+.insigne>span:not(.ins-dessin):not(.sr-seul){font:500 12px/1.35 var(--sans);color:var(--gris)}
+.insigne.gagne{border-color:var(--or-filet);background:linear-gradient(180deg,var(--or-pale),var(--blanc) 70%)}
+.insigne.gagne>span:not(.ins-dessin):not(.sr-seul){color:var(--or-texte);font-weight:700}
+.insigne.gagne .ins-dessin{animation:pouf .7s calc(var(--k)*90ms + .2s) var(--ease) both}
+.insigne.verrou .ins-dessin{filter:grayscale(1);opacity:.32}
+@media (min-width:700px){.insignes{grid-template-columns:repeat(6,1fr)}}
+@media (prefers-reduced-motion:reduce){.insigne.gagne .ins-dessin{animation:none}}
