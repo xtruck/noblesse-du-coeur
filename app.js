@@ -900,11 +900,25 @@ function renderBibliotheque() {
   app().innerHTML = header() + `<section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">Bibliothèque</span><h1>Cours, guides et <em>fiches</em></h1>
     <p>Tous les documents du programme, avec leur couverture. Ouvre-les quand tu veux, à ton rythme. Les cours sont aussi proposés module par module (PDF, vidéo quand elle existe, puis auto-évaluation), dans chaque axe. Les modules d'écocitoyenneté s'ouvrent d'un seul toucher.</p></div></div></section>
   <main class="wrap" id="contenu" tabindex="-1">
+    <div class="biblio-outils"><label class="sr-seul" for="biblio-q">Chercher un document</label><input id="biblio-q" type="search" placeholder="Chercher un cours, un guide, une fiche…" autocomplete="off" enterkeyhint="search"><p class="biblio-compte" id="biblio-n" aria-live="polite"></p></div>
     ${BIBLIO.map(c => `<section class="axe"><h2 class="axe-t">${esc(c.axe)}${c.libre ? "" : `<small><a class="lien-cours" href="parcours.html?a=${c.id}">Aller aux modules</a></small>`}</h2><p class="help" style="margin:-6px 0 12px">${esc(c.intro)}</p>
-      <div class="liste">${c.docs.map(([f, t, d, taille]) => `<a class="item" ${/^ecocitoyennete-module-(\d)$/.test(f) ? `href="parcours.html?e=${f.slice(-1)}"` : `href="pdf/cours/${f}.pdf" target="_blank" rel="noopener"`}><span class="couv" aria-hidden="true"><img src="img/couv-${f}.webp" width="58" height="82" loading="lazy" alt=""></span><span class="txt"><b>${esc(t)}</b><span>${esc(d)} · ${taille}</span></span><span class="chev" aria-hidden="true"></span></a>`).join("")}</div>${c.video ? `<figure style="margin:16px 0 4px"><video controls preload="metadata" playsinline poster="${c.video[1]}" style="width:100%;border-radius:12px;background:#000"><source src="${c.video[0]}" type="video/mp4"></video><figcaption class="help" style="margin-top:6px">${esc(c.video[2])}</figcaption></figure>` : ""}</section>`).join("")}
+      <div class="liste biblio-grille">${c.docs.map(([f, t, d, taille]) => `<a class="item" ${/^ecocitoyennete-module-(\d)$/.test(f) ? `href="parcours.html?e=${f.slice(-1)}"` : `href="pdf/cours/${f}.pdf" target="_blank" rel="noopener"`}><span class="couv" aria-hidden="true"><img src="img/couv-${f}.webp" width="58" height="82" loading="lazy" alt=""></span><span class="txt"><b>${esc(t)}</b><span>${esc(d)} · ${taille}</span><i class="chip-doc">${/^ecocitoyennete-module-(\d)$/.test(f) ? "Module interactif" : "PDF"}</i></span><span class="chev" aria-hidden="true"></span></a>`).join("")}</div>${c.video ? `<figure style="margin:16px 0 4px"><video controls preload="metadata" playsinline poster="${c.video[1]}" style="width:100%;border-radius:12px;background:#000"><source src="${c.video[0]}" type="video/mp4"></video><figcaption class="help" style="margin-top:6px">${esc(c.video[2])}</figcaption></figure>` : ""}</section>`).join("")}
     <p class="help" style="margin-top:22px">Les fichiers sont volumineux : sur téléphone, télécharge-les une fois avec le wifi si tu peux.</p>
+    <p class="biblio-vide" id="biblio-vide" hidden>Aucun document ne correspond. Essaie un autre mot (par exemple « manuel », « fiche » ou « module »).</p>
     <div class="actions"><a class="btn" href="espace.html">Retour à mon espace</a></div></main>` + FOOT;
   UIok();
+  /* Recherche instantanée : on masque les documents (et les axes vides) qui ne contiennent pas les mots tapés, sans accent ni majuscule. */
+  const champ = document.getElementById("biblio-q"), compte = document.getElementById("biblio-n"), vide = document.getElementById("biblio-vide");
+  const nu = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const items = [...document.querySelectorAll(".biblio-grille .item")].map(a => [a, nu(a.textContent)]), total = items.length;
+  const filtrer = () => {
+    const mots = nu(champ.value).split(/\s+/).filter(Boolean); let n = 0;
+    items.forEach(([a, t]) => { const ok = mots.every(m => t.includes(m)); a.hidden = !ok; if (ok) n++; });
+    document.querySelectorAll("section.axe").forEach(z => { z.hidden = !z.querySelector(".item:not([hidden])"); });
+    compte.textContent = mots.length ? n + " document" + (n > 1 ? "s" : "") + " sur " + total : total + " documents";
+    vide.hidden = n > 0;
+  };
+  champ.addEventListener("input", filtrer); filtrer();
 }
 
 /* ---------------- mon espace : Axe 1, Axe 2, examen final : simple et regroupé ---------------- */

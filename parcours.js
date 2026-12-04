@@ -14,6 +14,7 @@ function renderParcours() {
 }
 
 /* Page d'un axe : ses modules en étapes numérotées, puis l'examen final de l'axe */
+const CADENAS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function pageAxe(id) {
   const axe = QUIZ.find(x => x.id === id), B = bilanQuiz(), mods = B.mods.filter(m => m.axeId === id), num = id === "axe2" ? 2 : 1;
   const [nom, titre] = axe.titre.split(" · "), faits = mods.filter(m => moduleValide(B.best, m)), suivant = mods.find(m => !moduleValide(B.best, m)) || null;
@@ -22,10 +23,10 @@ function pageAxe(id) {
   if (axeVerrouille(id)) { ecranAxe2Verrouille(); return; }
   const etape = (m, n) => {
     const e = etatModule(B.best, m), s = B.best[m.id], img = (IMG_MODULE[m.id] || {}).c, verrou = n > 0 && !moduleValide(B.best, mods[n - 1]);
-    const corps = `<span class="num-axe">${n + 1}</span>${img ? `<img class="mini-affiche" src="img/${img}.webp" width="60" height="90" loading="lazy" alt="">` : ""}
+    const corps = `<span class="num-axe">${verrou ? CADENAS : e === "maitrise" ? "✓" : n + 1}</span>${img ? `<img class="mini-affiche" src="img/${img}.webp" width="60" height="90" loading="lazy" alt="">` : ""}
       <span class="txt-axe"><b>${esc(m.titre.replace(/^Module \d+ · /, ""))}</b><span>${verrou ? "Valide d'abord le module précédent (" + SEUIL_QUIZ + " % minimum)" : m.id === "a1m5" ? "Drogues, alcool, addictions, comportements abusifs et conduites à risque · le cours, l'auto-évaluation et ta réflexion" : m.reflexion ? "Le cours, l'auto-évaluation (" + NB_QUESTIONS_QUIZ + " questions) et ta réflexion" : "Module " + (n + 1) + " · le cours, puis l'auto-évaluation (" + NB_QUESTIONS_QUIZ + " questions)"}</span></span>
-      <span class="mpuce">${verrou ? "Verrouillé" : s == null ? "À suivre" : (e === "maitrise" ? "Validé · " : "À refaire · ") + s + " %"}</span>`;
-    return verrou ? `<li><span class="etape-axe etat-verrou" style="--k:${n}">${corps}</span></li>` : `<li><a class="etape-axe etat-${e}" href="parcours.html?m=${esc(m.id)}" style="--k:${n}">${corps}</a></li>`;
+      <span class="mpuce">${verrou ? "Verrouillé" : s == null ? (m === suivant ? "Prochaine étape" : "À suivre") : (e === "maitrise" ? "Validé · " : "À refaire · ") + s + " %"}</span>`;
+    return verrou ? `<li><span class="etape-axe etat-verrou" style="--k:${n}">${corps}</span></li>` : `<li><a class="etape-axe etat-${e}${m === suivant ? " courant" : ""}" href="parcours.html?m=${esc(m.id)}" style="--k:${n}">${corps}</a></li>`;
   };
   app().innerHTML = header() + `
   <section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">${esc(nom)}</span><h1>${titreHtml(num === 1 ? "L'art de la *paix*" : "L'art de l'*impact*")}</h1>
@@ -34,7 +35,7 @@ function pageAxe(id) {
     <div class="qtete-anneau">${anneau(mods.length ? faits.length / mods.length : 0, faits.length + " / " + mods.length, "petit")}<small>modules validés</small></div></div></section>
   <main class="wrap" id="contenu" tabindex="-1">
     <h2 class="sec">Les modules, étape par étape</h2>
-    <ol class="axe-etapes">${(() => { let der = ""; return mods.map((m, n) => { const t = m.partie && m.partie !== der ? `<li class="partie-t">${esc(m.partie)}</li>` : ""; der = m.partie || der; return t + etape(m, n); }).join("") + (num === 1 ? `<li><a class="etape-axe etat-nouveau" href="parcours.html?e=1" style="--k:${mods.length}"><span class="num-axe">+</span><span class="txt-axe"><b>Partie 2 · Écocitoyenneté et protection de l'environnement</b><span>Salubrité, déchets, respect du vivant et cadre de vie · les 5 modules de la BMT Green Academy</span></span><span class="mpuce">Découvrir</span></a></li>` : ""); })()}</ol>
+    <ol class="axe-etapes" style="--fait:${mods.length ? Math.round(100 * faits.length / mods.length) : 0}%">${(() => { let der = ""; return mods.map((m, n) => { const t = m.partie && m.partie !== der ? `<li class="partie-t">${esc(m.partie)}</li>` : ""; der = m.partie || der; return t + etape(m, n); }).join("") + (num === 1 ? `<li><a class="etape-axe etat-nouveau" href="parcours.html?e=1" style="--k:${mods.length}"><span class="num-axe">+</span><span class="txt-axe"><b>Partie 2 · Écocitoyenneté et protection de l'environnement</b><span>Salubrité, déchets, respect du vivant et cadre de vie · les 5 modules de la BMT Green Academy</span></span><span class="mpuce">Découvrir</span></a></li>` : ""); })()}</ol>
     ${peutExamen ? `<div class="axe-examen"><div><span class="cont-eyebrow">Étape finale</span><h3>Examen final · ${esc(nom)}</h3><p>${ok ? "Réussi : " + virgule(examenFait(num).pct) + " %. " + (num === 1 ? "Tu peux passer à l'Axe 2." : examensReussis() ? "Ton certificat t'attend." : "Il te reste l'examen de l'Axe 1 pour obtenir le certificat.") : pret ? "Tous les modules sont validés : " + NB_QUESTIONS_EXAMEN + " questions, " + SEUIL_EXAMEN + " % pour réussir, que tu peux repasser autant de fois que tu veux (la meilleure note est gardée)." : "Il s'ouvre quand tous les modules de l'axe sont validés (" + SEUIL_QUIZ + " % chacun) : il en reste " + reste + "."}</p></div>
       <a class="btn ${pret && !ok ? "or" : "sec"}" href="examen.html?axe=${num}">${dejaExamen ? "Repasser l'examen" : pret ? "Passer l'examen" : "Voir ce qui reste"}</a></div>` : ""}
     <div class="actions" style="margin-top:22px"><a class="btn sec" href="espace.html">Retour à mon espace</a><a class="btn sec" href="bibliotheque.html">Bibliothèque (cours, guides, fiches)</a></div></main>` + FOOT;

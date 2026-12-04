@@ -1014,3 +1014,46 @@ body.cel-ouvert{overflow:hidden}
 .pas{padding-top:34px}
 @media (min-width:700px){.pas li:not(:last-child)::after{content:"";position:absolute;top:-6px;left:calc(50% + 52px);width:calc(100% - 104px + 18px);height:0;border-top:3px dotted var(--or-clair);opacity:.9;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){.pas li:hover{transform:none}.pas li:hover .pas-med svg{animation:none}}
+
+/* ---------- bibliothèque : recherche + grille de couvertures ---------- */
+.biblio-outils{position:sticky;top:64px;z-index:5;margin:18px 0 6px;padding:10px 0;background:linear-gradient(var(--creme,#fbf6ea) 70%,transparent)}
+.biblio-outils input{width:100%;box-sizing:border-box;min-height:52px;padding:0 20px 0 52px;border:1.5px solid var(--filet);border-radius:999px;font:500 16px var(--sans);color:var(--encre);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a21b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 18px center/22px no-repeat;box-shadow:var(--ombre);transition:border-color var(--d-fast),box-shadow var(--d-fast)}
+.biblio-outils input:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 4px rgba(247,127,0,.15)}
+.biblio-compte{margin:6px 0 0 20px;font:700 13px var(--sans);color:var(--gris)}
+.biblio-vide{padding:28px;text-align:center;color:var(--gris);background:#fff;border:1px dashed var(--or-filet);border-radius:var(--r)}
+.axe[hidden],.item[hidden],.biblio-vide[hidden]{display:none!important}
+.liste.biblio-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;background:none;border:0;box-shadow:none;overflow:visible;margin-top:14px}
+.biblio-grille .item{flex-direction:column;align-items:center;text-align:center;gap:14px;padding:22px 18px 18px;border:1px solid var(--filet);border-radius:var(--r);background:#fff;box-shadow:var(--ombre);min-height:0;transform:none;transition:transform var(--d-normal) var(--ease),box-shadow var(--d-normal),border-color var(--d-normal)}
+.biblio-grille .item:first-child{border-top:1px solid var(--filet)}
+.biblio-grille .item::before{left:0;right:0;top:0;bottom:auto;width:auto;height:4px;transform:scaleX(0);transform-origin:left}
+.biblio-grille .item:hover::before,.biblio-grille .item:focus-visible::before{transform:scaleX(1)}
+.biblio-grille .item:hover,.biblio-grille .item:focus-visible{transform:translateY(-5px);box-shadow:var(--ombre-haute);border-color:var(--or-filet);background:#fff}
+.biblio-grille .item .couv{position:relative;width:104px;height:147px;border-radius:4px 8px 8px 4px;box-shadow:0 10px 18px rgba(20,71,47,.25),inset 5px 0 6px -3px rgba(0,0,0,.35);transition:transform var(--d-normal) var(--ease);transform-origin:left center}
+.biblio-grille .item .couv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.22) 6%,transparent 14%,transparent 70%,rgba(255,255,255,.14))}
+.biblio-grille .item:hover .couv{transform:perspective(500px) rotateY(-14deg) translateY(-2px)}
+.biblio-grille .item .txt b{font-size:15.5px;line-height:1.3}
+.biblio-grille .item .txt span{font-size:13.5px}
+.chip-doc{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:999px;background:var(--or-pale);color:var(--or-texte);font:800 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;font-style:normal}
+.biblio-grille .item .chev{display:none}
+@media (max-width:520px){.liste.biblio-grille{grid-template-columns:1fr}.biblio-grille .item{flex-direction:row;text-align:left;padding:14px 16px}.biblio-grille .item .couv{width:56px;height:79px}.biblio-grille .item .chip-doc{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){.biblio-grille .item:hover,.biblio-grille .item:hover .couv{transform:none}}
+
+/* ---------- parcours d'un axe : frise verticale, étape courante, validées en vert ---------- */
+.axe-etapes{position:relative}
+.axe-etapes::before{content:"";position:absolute;left:39px;top:24px;bottom:24px;width:4px;border-radius:4px;background:linear-gradient(var(--vert) var(--fait,0%),var(--or-filet) var(--fait,0%));opacity:.85}
+.axe-etapes>li{position:relative;z-index:1}
+.axe-etapes>.partie-t{padding-left:66px;margin:16px 0 0}
+.num-axe{position:relative;flex:none;box-shadow:0 0 0 5px #fff,0 2px 8px rgba(20,71,47,.18)}
+.num-axe svg{display:block}
+.etape-axe.etat-verrou .num-axe{background:var(--sable);color:var(--gris)}
+.etape-axe.etat-maitrise .num-axe{font:700 22px var(--sans)}
+.etape-axe.courant{border-color:var(--or);background:linear-gradient(135deg,#fff,var(--or-pale));box-shadow:0 8px 22px rgba(247,127,0,.18)}
+.etape-axe.courant .num-axe{background:var(--or);color:#fff}
+.etape-axe.courant .num-axe::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--or);animation:pas-onde 2s var(--ease) infinite}
+@keyframes pas-onde{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.etape-axe.courant .mpuce{background:var(--or);color:#fff}
+.axe-etapes>li{animation:etape-entre .5s var(--ease) both;animation-delay:calc(var(--k,0)*60ms)}
+.axe-etapes>li .etape-axe{--k:0}
+@keyframes etape-entre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.axe-etapes::before{left:37px}.axe-etapes>.partie-t{padding-left:60px}}
+@media (prefers-reduced-motion:reduce){.etape-axe.courant .num-axe::after{animation:none;opacity:0}.axe-etapes>li{animation:none}}
