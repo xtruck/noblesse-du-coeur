@@ -73,6 +73,20 @@ test("écocitoyenneté : 12 questions, réussite à 75 %, une distinction à par
   assert.strictEqual(post({ action: 'certificat', ...eleve }).certificat, 'aucun', "l'examen écocitoyen ne compte pas pour le certificat d'Ambassadeur");
 });
 
+test("non à la drogue : 12 questions, réussite à 75 %, sans effet sur le certificat ni sur l'écocitoyenneté", () => {
+  const drogue = Array.from({ length: 20 }, (_, i) => ({ id: 4001 + i, axe: 4, q: 'D' + i, options: ['a', 'b', 'c', 'd'], bonne: 2 }));
+  const { ctx, post } = monde();
+  vm.runInContext('var EXAMEN_DROGUE = ' + JSON.stringify({ questions: drogue }) + ';', ctx);
+  const tirage = post({ action: 'examen_questions', axe: 4 });
+  assert.strictEqual(tirage.total, 12); assert.ok(tirage.questions.every(q => q.id > 4000 && q.bonne === undefined));
+  const ids = tirage.questions.map(q => q.id), avec = n => ({ action: 'examen_noter', axe: 4, ...eleve, ids, reponses: Object.fromEntries(ids.slice(0, n).map(i => [i, 2])) });
+  assert.strictEqual(post(avec(8)).certificat, 'non');
+  const reussi = post(avec(9));
+  assert.strictEqual(reussi.reussi, true); assert.strictEqual(reussi.certificat, 'ouvert');
+  assert.strictEqual(post({ action: 'certificat', ...eleve }).certificat, 'aucun');
+  assert.strictEqual(post({ action: 'certificat', eco: true, ...eleve }).certificat, 'aucun');
+});
+
 test("l'examen fermé ne donne ni questions ni correction", () => {
   const { post } = monde({ ouvert: false });
   assert.strictEqual(post({ action: 'examen_questions', axe: 1 }).ok, false);

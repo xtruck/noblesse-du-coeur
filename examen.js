@@ -6,10 +6,12 @@
    L'élève peut repasser chaque examen autant de fois qu'il veut : le serveur compte les tentatives et garde la meilleure note. */
 const LETTRES_EX = "ABCD";
 const AXES_EXAMEN = { 1: { nom: "Axe 1", titre: "L'art de la paix", court: "L'art de la *paix*" }, 2: { nom: "Axe 2", titre: "L'art de l'impact", court: "L'art de l'*impact*" },
-  3: { nom: "Écocitoyenneté", titre: "L'art de l'écocitoyenneté", court: "L'art de l'*écocitoyenneté*" } };
-const seuilExamen = n => n === 3 ? SEUIL_ECO : SEUIL_EXAMEN;
-const nbExamen = n => n === 3 ? NB_QUESTIONS_ECO : NB_QUESTIONS_EXAMEN;
-const progresExamen = n => n === 3 ? ecoProgres() : axeProgres("axe" + n);
+  3: { nom: "Écocitoyenneté", titre: "L'art de l'écocitoyenneté", court: "L'art de l'*écocitoyenneté*" },
+  4: { nom: "Sensibilisation", titre: "Non à la drogue", court: "Non à la *drogue*" } };
+const seuilExamen = n => n === 4 ? SEUIL_DROGUE : n === 3 ? SEUIL_ECO : SEUIL_EXAMEN;
+const nbExamen = n => n === 4 ? NB_QUESTIONS_DROGUE : n === 3 ? NB_QUESTIONS_ECO : NB_QUESTIONS_EXAMEN;
+const progresExamen = n => n === 4 ? drogueProgres() : n === 3 ? ecoProgres() : axeProgres("axe" + n);
+const nomExamen = n => n === 4 ? "L'examen « Non à la drogue »" : n === 3 ? "L'examen final écocitoyen" : "L'examen final de l'" + AXES_EXAMEN[n].nom;
 
 function renderExamen() {
   const pr = profil();
@@ -26,14 +28,14 @@ function renderExamen() {
   const zone = $("#zone");
   let Q = [], rep = {}, i = 0, envoi = false;
 
-  const prog = progresExamen(axe), eco = axe === 3;
+  const prog = progresExamen(axe), eco = axe === 3, drogue = axe === 4, sensib = eco || drogue;
   if (!prog.pret) { verrou(); UIok(); return; }
   intro(); UIok();
 
   /* l'examen d'un axe s'ouvre quand tous les modules de CET axe sont validés (75 % à chaque auto-évaluation) */
   function verrou() {
     zone.innerHTML = `<div class="bloc no-rv entre"><h2>L'examen s'ouvre bientôt</h2>
-      <p>${eco ? "L'examen final écocitoyen" : "L'examen final de l'" + info.nom} s'ouvre quand tu as <b>validé tous les modules</b>${eco ? "" : " de l'axe"}, avec au moins <b>${SEUIL_QUIZ} %</b> à chaque auto-évaluation. Tu peux les refaire autant que tu veux : les questions changent à chaque essai.</p>
+      <p>${nomExamen(axe)} s'ouvre quand tu as <b>validé ${drogue ? "le module de sensibilisation" : "tous les modules"}</b>${sensib ? "" : " de l'axe"}, avec au moins <b>${SEUIL_QUIZ} %</b> à chaque auto-évaluation. Tu peux les refaire autant que tu veux : les questions changent à chaque essai.</p>
       <p class="help">Il te reste ${prog.restants.length} module${prog.restants.length > 1 ? "s" : ""} à valider :</p>
       <ul class="restants">${prog.restants.map(m => `<li><a href="${esc(lienModule(m))}">${esc(m.titre.replace(/^Module \d+ · /, ""))}</a></li>`).join("")}</ul>
       <div class="actions"><a class="btn or" href="${esc(lienModule(prog.restants[0]))}">Continuer mes modules</a><a class="btn sec" href="examen.html">Retour aux examens</a></div></div>`;
@@ -42,10 +44,10 @@ function renderExamen() {
   function intro() {
     const f = examenFait(axe);
     zone.innerHTML = `<div class="bloc no-rv entre"><h2>${f ? "Repasser l'examen" : "Avant de commencer"}</h2>
-      <ul class="regles"><li><b>${nbExamen(axe)} questions</b> sur ${eco ? "les cinq modules d'écocitoyenneté" : `l'${info.nom} : ${esc(info.titre.toLowerCase())}${axe === 1 ? ", sensibilisation comprise" : ""}`}.</li>
+      <ul class="regles"><li><b>${nbExamen(axe)} questions</b> sur ${drogue ? "la sensibilisation « Préserver sa vie » : drogues, alcool, tabac et dépendances" : eco ? "les cinq modules d'écocitoyenneté" : `l'${info.nom} : ${esc(info.titre.toLowerCase())}${axe === 1 ? ", sensibilisation comprise" : ""}`}.</li>
       <li><b>${seuilExamen(axe)} % pour réussir.</b> Tu peux le repasser autant de fois que tu veux : les questions changent à chaque tentative et la meilleure note est gardée.${f ? ` Tu as déjà envoyé ${f.n} copie${f.n > 1 ? "s" : ""}.` : ""}</li>
       <li>Tu peux revenir sur une question avant d'envoyer. Une question sans réponse ne rapporte pas de point.</li>
-      <li>Ta note et le corrigé s'affichent tout de suite après l'envoi. ${eco ? "En réussissant cet examen, tu obtiens la <b>Distinction d'excellence écocitoyenne</b>." : "Le certificat d'Ambassadeur est le même pour tous : tu l'obtiens en réussissant <b>les deux examens</b>, celui de l'Axe 1 et celui de l'Axe 2."}</li></ul>
+      <li>Ta note et le corrigé s'affichent tout de suite après l'envoi. ${drogue ? "En réussissant cet examen, tu obtiens le badge <b>Non à la drogue</b>." : eco ? "En réussissant cet examen, tu obtiens la <b>Distinction d'excellence écocitoyenne</b> et le badge <b>Éco-citoyen junior</b>." : "Le certificat d'Ambassadeur est le même pour tous : tu l'obtiens en réussissant <b>les deux examens</b>, celui de l'Axe 1 et celui de l'Axe 2."}</li></ul>
       <div id="msg" aria-live="polite"></div>
       <div class="actions"><button class="btn or" id="go" type="button">${f ? "Je recommence l'examen" : "Je commence l'examen"}</button><a class="btn sec" href="examen.html">Retour aux examens</a></div></div>`;
     $("#go").onclick = demarrer;
@@ -55,7 +57,8 @@ function renderExamen() {
     const b = $("#go"), lib = b.textContent; window.UI ? UI.charge(b, true, "Chargement des questions…") : (b.disabled = true);
     if (notConfigured()) { $("#msg").innerHTML = '<div class="warn">Mode démonstration : l\'examen n\'est pas encore connecté à la base de données.</div>'; window.UI && UI.charge(b, false, lib); return; }
     const r = await appelApi({ action: "examen_questions", axe });
-    if (!r.ok) { $("#msg").innerHTML = `<div class="warn" role="alert">${esc(r.error || "Impossible de charger l'examen.")}</div>`; window.UI && UI.charge(b, false, "Réessayer"); return; }
+    if (!r.ok) { const err = drogue && /Axe 1 ou/.test(r.error || "") ? "L'examen n'est pas encore installé." : r.error;   // serveur pas encore mis à jour
+      $("#msg").innerHTML = `<div class="warn" role="alert">${esc(err || "Impossible de charger l'examen.")}</div>`; window.UI && UI.charge(b, false, "Réessayer"); return; }
     Q = r.questions; i = 0; rep = {}; $("#prog").hidden = false; question();
   }
 
@@ -93,14 +96,17 @@ function renderExamen() {
     if (envoi) return; envoi = true;
     deverrouillerSon();                                              // le clic autorise le son de la célébration finale
     const b = $("#envoyer"); window.UI ? UI.charge(b, true, "Envoi de ta copie…") : (b.disabled = true);
-    const avant = eco ? examenReussi(3) : examensReussis();          // le certificat était-il déjà ouvert avant cet envoi ?
+    const avant = sensib ? examenReussi(axe) : examensReussis();          // le certificat était-il déjà ouvert avant cet envoi ?
     const r = await appelApi({ action: "examen_noter", axe, ...identiteExamen(pr), ids: Q.map(q => q.id), reponses: rep });
     envoi = false;
     if (r.ok) {
       const e = store.get(CLE_EXAMEN_FAIT, {}) || {}, ancien = examenFait(axe), meilleur = r.meilleurPct ?? r.pct ?? 0;
       e["axe" + axe] = { cle: cleLocale(pr), n: (ancien ? ancien.n : 0) + 1, pct: meilleur, reussi: meilleur >= seuilExamen(axe) };
       store.set(CLE_EXAMEN_FAIT, e);
-      if (r.certificat === "ouvert" && !avant) { accompli(pr, eco); return; }   // le dernier examen réussi : fanfare, confettis, puis le certificat
+      if (r.certificat === "ouvert" && !avant) {
+        if (!drogue) { accompli(pr, eco); return; }              // le dernier examen réussi : fanfare, confettis, puis le certificat
+        fanfare(); confettis(4200);                                   // premier badge « Non à la drogue » : fête, puis la note et le corrigé
+      }
       termine(r); return;
     }
     $("#msg").innerHTML = `<div class="warn" role="alert">${esc(r.error || "Envoi impossible.")} Tes réponses sont conservées : tu peux réessayer.</div>`;
@@ -114,13 +120,16 @@ function renderExamen() {
     const prog = $("#prog"); if (prog) prog.hidden = true;
     const corriges = (r.corriges || []).map(c => `<details class="rev"${c.juste ? "" : " open"}><summary>${c.juste ? "✓" : "✗"} ${esc(c.q)}</summary><p><b>Bonne réponse :</b> ${esc(c.bonne)}</p>${c.juste ? "" : `<p>${c.choix ? "Ta réponse : " + esc(c.choix) : "Tu n'as pas répondu."}</p>`}</details>`).join("");
     let mot, actions;
-    if (eco && r.certificat === "ouvert") {
-      mot = `<p class="lead-b">Examen réussi : ta Distinction d'excellence écocitoyenne est prête, avec ton nom.</p>`;
+    if (drogue && r.certificat === "ouvert") {
+      mot = `<p class="lead-b">Examen réussi : voici ton badge « Non à la drogue ».</p>${carteBadge(4)}`;
+      actions = "";
+    } else if (eco && r.certificat === "ouvert") {
+      mot = `<p class="lead-b">Examen réussi : voici ton badge, et ta Distinction d'excellence écocitoyenne est prête, avec ton nom.</p>${carteBadge(3)}`;
       actions = `<a class="btn or" href="certificat.html?moi=1&eco=1">Télécharger ma distinction</a>`;
     } else if (r.certificat === "ouvert") {
       mot = `<p class="lead-b">Les deux examens sont réussis : ton certificat d'Ambassadeur est prêt. Tu peux le télécharger avec ton nom et ton matricule.</p>`;
       actions = `<a class="btn or" href="certificat.html?moi=1">Télécharger mon certificat</a>${evalFaite ? "" : '<a class="btn" href="form.html?f=eval&phase=apres&moi=1">Faire l\'évaluation finale</a>'}`;
-    } else if (reussi && !eco) {
+    } else if (reussi && !sensib) {
       const reste = (r.reste || [autre])[0], prete = axeProgres("axe" + reste).pret;
       mot = `<p class="lead-b">Examen de l'${info.nom} réussi. Pour obtenir le certificat, il te reste à réussir l'examen de l'Axe ${reste}${prete ? "" : " : commence par ses modules"}.</p>`;
       actions = prete ? `<a class="btn or" href="examen.html?axe=${reste}">Passer l'examen de l'Axe ${reste}</a>` : `<a class="btn or" href="parcours.html?a=axe${reste}">Passer à l'Axe ${reste}</a>`;
@@ -146,11 +155,11 @@ function choixExamen(pr) {
   document.title = "Examens finaux — La Noblesse du Cœur";
   const carte = n => { const info = AXES_EXAMEN[n], f = examenFait(n), ok = examenReussi(n), prog = progresExamen(n), ferme = !ok && (!prog.pret || axeVerrouille("axe" + n));
     return `<a class="carte-profil carte-examen${ferme ? " ferme" : ""}" href="examen.html?axe=${n}" style="--k:${n - 1}"><span class="cont-eyebrow">Examen final · ${info.nom}</span><h3>${titreHtml(info.court)}</h3>
-      <p>${ok ? "Réussi : " + virgule(f.pct) + " %. Tu peux le repasser pour améliorer ta note." : ferme && axeVerrouille("axe" + n) ? "À débloquer : réussis d'abord l'examen final de l'Axe 1 (" + SEUIL_EXAMEN + " % minimum)." : ferme ? "À débloquer : valide d'abord tous les modules (" + prog.restants.length + " restant" + (prog.restants.length > 1 ? "s" : "") + ", " + SEUIL_QUIZ + " % minimum)." : f ? "Pas encore réussi : tente à nouveau (" + seuilExamen(n) + " % minimum)." : nbExamen(n) + " questions, " + seuilExamen(n) + " % pour réussir, repassable autant que tu veux."}</p>
+      <p>${ok ? "Réussi : " + virgule(f.pct) + " %. Tu peux le repasser pour améliorer ta note." : ferme && axeVerrouille("axe" + n) ? "À débloquer : réussis d'abord l'examen final de l'Axe 1 (" + SEUIL_EXAMEN + " % minimum)." : ferme && n === 4 ? "À débloquer : valide d'abord le module de sensibilisation « Prévention et protection de la vie » (" + SEUIL_QUIZ + " % minimum)." : ferme ? "À débloquer : valide d'abord tous les modules (" + prog.restants.length + " restant" + (prog.restants.length > 1 ? "s" : "") + ", " + SEUIL_QUIZ + " % minimum)." : f ? "Pas encore réussi : tente à nouveau (" + seuilExamen(n) + " % minimum)." : nbExamen(n) + " questions, " + seuilExamen(n) + " % pour réussir, repassable autant que tu veux."}</p>
       <span class="aller">${ok ? "Repasser" : ferme ? "Voir ce qui reste" : "Passer l'examen"}</span></a>`; };
   app().innerHTML = header() + `<section class="qtete"><div class="wrap qtete-in"><div class="qtete-txt"><span class="eyebrow">Examens finaux</span><h1>Tes <em>examens</em> finaux</h1>
-    <p>Un examen à la fin de chaque axe. Quand tu as réussi les deux, ton certificat d'Ambassadeur est prêt. La formation écocitoyenne a son propre examen et sa distinction.</p></div></div></section>
-  <main class="wrap" id="contenu" tabindex="-1"><div class="profils">${carte(1)}${carte(2)}${carte(3)}</div>
+    <p>Un examen à la fin de chaque axe. Quand tu as réussi les deux, ton certificat d'Ambassadeur est prêt. Les deux sensibilisations, écocitoyenneté et drogue, ont chacune leur examen et leur badge.</p></div></div></section>
+  <main class="wrap" id="contenu" tabindex="-1"><div class="profils">${carte(1)}${carte(2)}${carte(3)}${carte(4)}</div>
     <div class="actions" style="margin-top:26px">${examensReussis() ? '<a class="btn or" href="certificat.html?moi=1">Mon certificat</a>' : ""}${examenReussi(3) ? '<a class="btn or" href="certificat.html?moi=1&eco=1">Ma distinction écocitoyenne</a>' : ""}<a class="btn sec" href="espace.html">Retour à mon espace</a></div></main>` + FOOT;
   UIok();
 }

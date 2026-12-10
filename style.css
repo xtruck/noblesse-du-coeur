@@ -93,8 +93,9 @@ body.sort #app{opacity:0;transform:translateY(-6px);transition:opacity .16s var(
 .burger[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
 .voile{position:fixed;inset:0;z-index:170;background:rgba(8,30,22,.55);opacity:0;visibility:hidden;transition:opacity var(--d-normal),visibility 0s linear var(--d-normal)}
 .voile.on{opacity:1;visibility:visible;transition-delay:0s}
-.tiroir{position:fixed;top:0;right:0;bottom:0;z-index:180;width:min(86vw,360px);background:var(--creme);padding:22px 22px 28px;display:flex;flex-direction:column;gap:6px;transform:translateX(104%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s linear .45s;box-shadow:-20px 0 60px rgba(0,0,0,.2);overflow-y:auto}
-.tiroir.on{transform:none;visibility:visible;transition-delay:0s}
+.tiroir{position:fixed;top:0;right:0;bottom:0;z-index:180;width:min(86vw,360px);background:var(--creme);padding:22px 22px 28px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(-14px);visibility:hidden;transition:transform .35s var(--ease),opacity .35s var(--ease),visibility 0s linear .35s;box-shadow:-20px 0 60px rgba(0,0,0,.2);overflow-y:auto}
+/* menu fermé : il reste dans l'écran, juste invisible. Rangé à droite hors de l'écran, il élargissait la page sur téléphone : images et fenêtres partaient de côté. */
+.tiroir.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .tiroir .t-tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .tiroir .t-tete{justify-content:flex-start;gap:16px}
 .tiroir .t-tete img{height:64px;width:auto;outline:none}
@@ -1069,3 +1070,11 @@ body.cel-ouvert{overflow:hidden}
 .video-accueil{margin:18px auto}
 .video-accueil video{display:block;margin:0 auto;height:min(58vh,640px);max-width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:14px;background:#000}
 .video-accueil figcaption{margin-top:8px;color:var(--gris);font-size:14px}
+
+/* Badges des deux sensibilisations (écocitoyenneté et drogue) : image carrée, jamais rognée, toujours centrée dans son cadre. */
+.badges-prix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:14px 0 8px}
+.badge-prix{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0;padding:18px;border-radius:var(--r);background:var(--blanc);border:1px solid var(--filet);box-shadow:var(--ombre);text-align:center}
+.badge-prix img{display:block;width:min(100%,220px);height:auto;aspect-ratio:1;object-fit:contain}
+.badge-prix figcaption{display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge-prix.a-gagner img{filter:grayscale(1);opacity:.45}
+.qres .badge-prix,.bienvenue .badge-prix,.fete-fin .badge-prix{max-width:300px;margin:12px auto}

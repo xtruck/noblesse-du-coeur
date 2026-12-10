@@ -284,7 +284,7 @@ function jouerQuestions(m) {
       <h2 tabindex="-1" id="enonce">${titre}</h2><p class="qres-mot">${bon} bonne${s} réponse${s} sur ${Q.length}. ${mot}${record ? " C'est ton meilleur score." : ""}</p>
       <div class="puces centre">${puce(bon, "bonnes")}${puce(Q.length - bon, "à revoir")}${puce(Math.floor(sec / 60) + " min " + String(sec % 60).padStart(2, "0"), "durée")}</div>
       <p class="envoi-etat" id="envoi-etat" role="status">Envoi du résultat…</p>${gardee ? "" : '<p class="envoi-etat envoi-mal" role="alert">Ton appareil ne peut pas garder ta progression : libère de la place ou quitte la navigation privée, sinon ce module ne sera pas validé ici.</p>'}
-      <div class="actions centre">${suite}${eco ? `<a class="btn sec" href="${esc(lienModule(m))}">Retour au module</a>` : `<a class="btn sec" href="parcours.html?a=${esc(m.axeId)}">Retour à l'axe</a>`}</div>
+      <div class="actions centre">${reussi && peutExamen && m.id === MODULE_DROGUE ? '<a class="btn or" href="examen.html?axe=4">Passer l\'examen « Non à la drogue »</a>' : ""}${suite}${eco ? `<a class="btn sec" href="${esc(lienModule(m))}">Retour au module</a>` : `<a class="btn sec" href="parcours.html?a=${esc(m.axeId)}">Retour à l'axe</a>`}</div>
       ${m.reflexion ? blocReflexion(m) : ""}
       <h3 class="revoir-t">La correction</h3><div class="revoir">${correction}</div></div>`;
     scrollTo({ top: 0, behavior: sansMouvement() ? "auto" : "smooth" });

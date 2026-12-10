@@ -29,6 +29,10 @@ var EXAMEN_NB_QUESTIONS = 7;        // chaque axe a son examen final : 7 questio
    il ouvre à lui seul la Distinction d'excellence écocitoyenne ; il ne compte pas pour le certificat d'Ambassadeur. */
 var EXAMEN_ECO_SEUIL_PCT = 75;
 var EXAMEN_ECO_NB_QUESTIONS = 12;
+/* Examen « Non à la drogue » (« axe » 4) : questions dans le fichier privé ExamenDrogue.gs. Réussi à partir de 75/100,
+   il donne le badge « Non à la drogue » ; il ne compte pas pour le certificat d'Ambassadeur. */
+var EXAMEN_DROGUE_SEUIL_PCT = 75;
+var EXAMEN_DROGUE_NB_QUESTIONS = 12;
 var EXAMEN_AFFICHER_NOTE = true;    // l'élève voit tout de suite sa note et le corrigé ; le certificat s'ouvre tout seul quand les deux examens sont réussis
 
 /* Limites contre les envois abusifs (le site est public) */
@@ -174,18 +178,19 @@ function stats_(code) {
 function examenBanque_() {
   var axes = (typeof EXAMEN_PRIVE !== 'undefined' && EXAMEN_PRIVE && Array.isArray(EXAMEN_PRIVE.questions)) ? EXAMEN_PRIVE.questions : [];
   var eco = (typeof EXAMEN_ECO !== 'undefined' && EXAMEN_ECO && Array.isArray(EXAMEN_ECO.questions)) ? EXAMEN_ECO.questions : [];
-  return axes.concat(eco);
+  var drogue = (typeof EXAMEN_DROGUE !== 'undefined' && EXAMEN_DROGUE && Array.isArray(EXAMEN_DROGUE.questions)) ? EXAMEN_DROGUE.questions : [];
+  return axes.concat(eco, drogue);
 }
-function numAxe_(q) { return q.axe === 3 ? 3 : q.axe === 2 ? 2 : 1; }
-function seuil_(axe) { return axe === 3 ? EXAMEN_ECO_SEUIL_PCT : EXAMEN_SEUIL_PCT; }
+function numAxe_(q) { return q.axe === 4 ? 4 : q.axe === 3 ? 3 : q.axe === 2 ? 2 : 1; }
+function seuil_(axe) { return axe === 4 ? EXAMEN_DROGUE_SEUIL_PCT : axe === 3 ? EXAMEN_ECO_SEUIL_PCT : EXAMEN_SEUIL_PCT; }
 function examenOuvert_() { return PropertiesService.getScriptProperties().getProperty('EXAMEN_OUVERT') === 'oui'; }
 function melanger_(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
 /* Questions envoyées au navigateur : jamais la bonne réponse. Chaque choix garde son numéro d'origine (id) ; l'ordre affiché est mélangé. */
 /* Chaque axe a son examen final : 7 questions tirées au hasard dans la réserve de l'axe (l'Axe 1 comprend la sensibilisation). Chaque tentative donne d'autres questions. */
 function banqueAxe_(axe) { return examenBanque_().filter(function (q) { return numAxe_(q) === axe; }); }
-function nbQuestions_(axe) { return Math.min(axe === 3 ? EXAMEN_ECO_NB_QUESTIONS : EXAMEN_NB_QUESTIONS, banqueAxe_(axe).length); }
-function axeDemande_(d) { var a = Number(d && d.axe); return a === 1 || a === 2 || a === 3 ? a : 0; }
+function nbQuestions_(axe) { return Math.min(axe === 4 ? EXAMEN_DROGUE_NB_QUESTIONS : axe === 3 ? EXAMEN_ECO_NB_QUESTIONS : EXAMEN_NB_QUESTIONS, banqueAxe_(axe).length); }
+function axeDemande_(d) { var a = Number(d && d.axe); return a === 1 || a === 2 || a === 3 || a === 4 ? a : 0; }
 
 function examenQuestions_(d) {
   var axe = axeDemande_(d);
@@ -201,7 +206,7 @@ function examenQuestions_(d) {
 
 /* Fonction pure (testée) : note une copie. reponses = { idQuestion: numéroDuChoix }. Une question sans réponse vaut 0. */
 function examenCorriger_(banque, reponses) {
-  var note = 0, axe = { 1: 0, 2: 0, 3: 0 }, tot = { 1: 0, 2: 0, 3: 0 };
+  var note = 0, axe = { 1: 0, 2: 0, 3: 0, 4: 0 }, tot = { 1: 0, 2: 0, 3: 0, 4: 0 };
   banque.forEach(function (q) {
     var a = numAxe_(q);
     tot[a]++;
@@ -296,7 +301,7 @@ function examenNoter_(d) {
     var rep2 = { ok: true, enregistre: true, axe: axe, tentative: tentative };
     if (EXAMEN_AFFICHER_NOTE) {
       rep2.note = r.note; rep2.total = r.total; rep2.pct = r.pct; rep2.reussi = r.pct >= seuil_(axe); rep2.meilleurPct = meilleurPct;
-      var cert = axe === 3 ? { statut: meilleurPct >= seuil_(3) ? 'ouvert' : 'non', reste: [] } : certificatStatut_(examensDe_(sh, base));
+      var cert = axe >= 3 ? { statut: meilleurPct >= seuil_(axe) ? 'ouvert' : 'non', reste: [] } : certificatStatut_(examensDe_(sh, base));
       rep2.certificat = cert.statut; rep2.reste = cert.reste;
       rep2.corriges = tirees.map(function (q) {                     // le corrigé n'est donné qu'APRÈS l'envoi de la copie
         var ch = rep[q.id];

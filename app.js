@@ -548,7 +548,7 @@ async function certificatEco() {
   app().innerHTML = `<div class="noprint">${header()}</div>
     <main class="wrap fete" id="contenu" tabindex="-1"><h1 class="fete-titre">Félicitations, <em>${esc(r.prenom || r.nom)}</em> !</h1><p class="fete-sous">Tu reçois la Distinction d'excellence écocitoyenne.</p>
       <div class="scene-cert"><div class="cert"><canvas id="cv" role="img" aria-label="Ta Distinction d'excellence écocitoyenne, au nom de ${esc(nom)}"></canvas></div></div>
-      <div class="fete-fin noprint"><p class="mot-fin">Protéger aujourd'hui, c'est offrir demain.</p>
+      <div class="fete-fin noprint"><p class="mot-fin">Protéger aujourd'hui, c'est offrir demain.</p>${carteBadge(3)}
         ${BOUTONS_CERT}<div class="actions"><a class="btn sec" href="espace.html">Retour à mon espace</a></div></div></main><div class="noprint">${FOOT}</div>`;
   UIok();
   const cv = $("#cv"), scene = document.querySelector(".scene-cert"), fin = document.querySelector(".fete-fin");
@@ -768,7 +768,16 @@ function bienvenue(form, type, data, res) {
 /* ---------------- aides communes aux quiz et à « Mon espace » ---------------- */
 const NB_QUESTIONS_EXAMEN = 7;                // chaque axe a son examen final : 7 questions de l'axe, tirées au hasard à chaque tentative
 const SEUIL_EXAMEN = 70;                     // % pour réussir un examen final (le certificat demande les DEUX examens)
-const SEUIL_ECO = 75, NB_QUESTIONS_ECO = 12;    // examen de la formation écocitoyenne (« axe » 3) : ouvre la Distinction d'excellence
+const SEUIL_ECO = 75, NB_QUESTIONS_ECO = 12;    // examen de la formation écocitoyenne (« axe » 3) : ouvre la Distinction d'excellence et le badge Éco-citoyen junior
+const SEUIL_DROGUE = 75, NB_QUESTIONS_DROGUE = 12;   // examen « Non à la drogue » (« axe » 4) : donne le badge de la sensibilisation
+const MODULE_DROGUE = "a1m5";                   // le module de sensibilisation qui ouvre cet examen
+/* Les deux badges des sensibilisations : on les gagne en réussissant l'examen final correspondant. */
+const BADGES = {
+  3: { nom: "Éco-citoyen junior", img: "img/badge-eco-citoyen", devise: "Réduire, réutiliser, recycler." },
+  4: { nom: "Non à la drogue", img: "img/badge-non-drogue", devise: "S'informer, se protéger, agir." },
+};
+const carteBadge = n => { const b = BADGES[n]; return `<figure class="badge-prix"><img src="${b.img}.webp" width="720" height="720" alt="Badge ${b.nom}" loading="lazy">
+  <figcaption><b>${b.nom}</b><a class="btn sec petit" href="${b.img}.webp" download="badge-${n === 3 ? "eco-citoyen" : "non-a-la-drogue"}.webp">Télécharger mon badge</a></figcaption></figure>`; };
 const CLE_EXAMEN_FAIT = "ndc_examen_fait";   // { axe1: { cle, n, pct, reussi }, axe2: { … } } : ce que cet appareil sait de chaque examen
 const cleLocale = p => [p.etab, p.nom, p.prenom, p.classe || p.ville].map(x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim()).join("|");
 /* Tout ce qui décrit la PROGRESSION de la personne sur cet appareil : effacé quand quelqu'un d'autre s'inscrit ou clique « Ce n'est pas moi » (téléphone partagé). */
@@ -843,6 +852,8 @@ const axeProgres = id => { const best = store.get("ndc_quiz", {}) || {}, mods = 
 /* La formation écocitoyenne (quiz-eco.js) est à part : elle ne compte ni dans les axes ni pour le certificat d'Ambassadeur. */
 const modulesEco = () => typeof QUIZ_ECO === "undefined" ? [] : QUIZ_ECO.modules.map(m => ({ ...m, axe: QUIZ_ECO.titre, axeId: "eco" }));
 const ecoProgres = () => { const best = store.get("ndc_quiz", {}) || {}, mods = modulesEco(), restants = mods.filter(m => !moduleValide(best, m)); return { mods, restants, pret: mods.length > 0 && restants.length === 0 }; };
+/* L'examen « Non à la drogue » s'ouvre quand le module de sensibilisation est validé. */
+const drogueProgres = () => { const best = store.get("ndc_quiz", {}) || {}, mods = tousModules().filter(m => m.id === MODULE_DROGUE), restants = mods.filter(m => !moduleValide(best, m)); return { mods, restants, pret: mods.length > 0 && restants.length === 0 }; };
 /* adresse de la page d'un module (axes : ?m=a1m2 ; écocitoyenneté : ?e=2) */
 const lienModule = m => m.axeId === "eco" ? "parcours.html?e=" + m.id.slice(3) : "parcours.html?m=" + m.id;
 /* bilan de la progression de la personne (meilleur score de chaque module, gardé sur son appareil) */
@@ -943,6 +954,13 @@ const BOUTON_FORMATIONS = () => LIENS.academie
   <span class="btn-image ferme" role="img" aria-label="Accéder à la plateforme BMT Green Academy : accès bientôt ouvert"><img src="img/bouton-plateforme.webp" width="640" height="260" alt=""></span><p class="bientot">Accès bientôt ouvert</p><a class="lien-formations" href="formations.html">Voir tous les titres des formations</a></div>`;
 const EXPLICATION_ASYNCHRONE = `<div class="asynchrone"><h3>Une formation <em>asynchrone</em></h3>
   <p>Pas de cours à heure fixe : tu reçois les supports dès ton inscription et tu avances à ton rythme, quand tu veux, depuis ton téléphone. Les corrigés s'affichent tout de suite. L'examen de chaque axe s'ouvre dès que ses modules sont validés (75 %).</p></div>`;
+/* « Mes badges » : les deux sensibilisations ; gagné = l'image du badge à télécharger, sinon le chemin vers l'examen. */
+function blocBadges() {
+  const carte = n => examenReussi(n) ? carteBadge(n)
+    : `<figure class="badge-prix a-gagner"><img src="${BADGES[n].img}.webp" width="720" height="720" alt="" loading="lazy">
+      <figcaption><b>${BADGES[n].nom}</b><span>Réussis son examen final pour le gagner.</span><a class="btn or petit" href="examen.html?axe=${n}">Voir l'examen</a></figcaption></figure>`;
+  return `<h2 class="sec">Mes badges</h2><div class="badges-prix">${carte(3)}${carte(4)}</div>`;
+}
 function renderEspace() {
   const p = profil();
   if (!p) { location.replace("commencer.html"); return; }
@@ -1004,6 +1022,7 @@ function renderEspace() {
   <main class="wrap" id="contenu" tabindex="-1">
     ${suite}
     ${insignes}
+    ${ac.examen ? blocBadges() : ""}
     <h2 class="sec">Ton parcours</h2><ol class="etapes-esp">${parcours.map(etapeHtml).join("")}</ol>
     <h2 class="sec">Support pédagogique</h2><div class="liste"><a class="item" href="bibliotheque.html"><span class="vignette pdf" aria-hidden="true"><b>PDF</b></span><span class="txt"><b>Bibliothèque</b><span>Les cours, le guide, le manuel, les fiches pratiques et les carnets de suivi.</span></span><span class="chev" aria-hidden="true"></span></a></div>
     ${EXPLICATION_ASYNCHRONE}
