@@ -1,4 +1,4 @@
-/* Définition des formulaires — La Noblesse du Cœur (BMT Green Academy × ONG Lueur d'Espoir) */
+/* Définition des formulaires — La Noblesse du Cœur (ONG Lueur d'Espoir × BMT Green Academy) */
 const ECHELLE = ["Jamais", "Rarement", "Parfois", "Souvent", "Toujours"];
 const ECHELLE2 = ["Très faible", "Faible", "Moyen", "Bon", "Excellent"];
 const COMPETENCES = ["Gestion des émotions", "Respect des autres", "Communication", "Leadership positif"];

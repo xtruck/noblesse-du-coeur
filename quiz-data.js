@@ -1,4 +1,4 @@
-/* Quiz d'entraînement — La Noblesse du Cœur (BMT Green Academy × ONG Lueur d'Espoir).
+/* Quiz d'entraînement — La Noblesse du Cœur (ONG Lueur d'Espoir × BMT Green Academy).
    Contenu tiré des documents finaux (Axe 1 « L'art de la paix », Axe 2 « L'art de l'impact »). À faire valider par la fondatrice.
    Forme d'une question : { q: énoncé, ok: la bonne réponse, faux: [3 mauvaises réponses], e: explication tirée du cours, ref: où la retrouver }.
    La bonne réponse est écrite en premier pour faciliter la relecture : le site mélange les réponses à chaque partie.

@@ -1,4 +1,4 @@
-/* Plateforme BMT Green Academy × ONG Lueur d'Espoir — accueil, formulaires, liens, certificat, formations, tableau de bord */
+/* Plateforme ONG Lueur d'Espoir × BMT Green Academy — accueil, formulaires, liens, certificat, formations, tableau de bord */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BASE = location.href.replace(/[^/]*([?#].*)?$/, "");
@@ -41,28 +41,28 @@ function header(mode) {
     return `${saut}<header class="ident"><div class="wrap"><div class="logo"><span class="nom"><b>ONG <em>Lueur</em> d'Espoir</b><span>Aidez-nous à nous aider</span></span></div>
     <img src="img/logo_lueur-160.webp" width="64" height="64" alt="ONG Lueur d'Espoir"></div></header><div class="tricolore"></div>`;
   return `${saut}<header class="ident"><div class="wrap">
-    <a class="logo" href="index.html" aria-label="La Noblesse du Cœur, accueil"><span class="paire-logos"><img src="img/logo_bmt-160.webp" width="65" height="62" alt=""><i class="trait-or"></i><img src="img/logo_lueur-160.webp" width="62" height="62" alt=""></span><span class="nom"><b>La Noblesse du Cœur</b><span>BMT Green Academy et ONG Lueur d'Espoir</span></span></a>
+    <a class="logo" href="index.html" aria-label="La Noblesse du Cœur, accueil"><span class="paire-logos"><img src="img/logo_lueur-160.webp" width="62" height="62" alt=""><i class="trait-or"></i><img src="img/logo_bmt-160.webp" width="65" height="62" alt=""></span><span class="nom"><b>La Noblesse du Cœur</b><span>BMT Green Academy et ONG Lueur d'Espoir</span></span></a>
     <nav class="nav" aria-label="Navigation principale">${NAVX.map(lienNav).join("")}<a class="btn" href="${CTA_NAV[0]}">${CTA_NAV[1]}</a></nav>
     <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tiroir"><span></span><span></span></button></div></header>
   <div class="voile"></div>
-  <nav class="tiroir" id="tiroir" aria-label="Menu" aria-hidden="true"><div class="t-tete"><img src="img/logo_bmt-160.webp" width="67" height="64" alt="BMT Green Academy"><img src="img/logo_lueur-160.webp" width="64" height="64" alt="ONG Lueur d'Espoir"></div>
-    ${NAVX.map(lienNav).join("")}<a class="btn" href="${CTA_NAV[0]}">${CTA_NAV[1]}</a><p class="t-bas">BMT Green Academy · ONG Lueur d'Espoir</p></nav><div class="tricolore"></div>`;
+  <nav class="tiroir" id="tiroir" aria-label="Menu" aria-hidden="true"><div class="t-tete"><img src="img/logo_lueur-160.webp" width="64" height="64" alt="ONG Lueur d'Espoir"><img src="img/logo_bmt-160.webp" width="67" height="64" alt="BMT Green Academy"></div>
+    ${NAVX.map(lienNav).join("")}<a class="btn" href="${CTA_NAV[0]}">${CTA_NAV[1]}</a><p class="t-bas">ONG Lueur d'Espoir · BMT Green Academy</p></nav><div class="tricolore"></div>`;
 }
 /* les deux logos en très grand, présentés tels quels, sans fond (bandeau d'ouverture) */
-const DUO = `<div class="duo" aria-hidden="true"><img src="img/logo_bmt-480.webp" width="502" height="480" alt=""><img src="img/logo_lueur-480.webp" width="480" height="480" alt=""></div>`;
+const DUO = `<div class="duo" aria-hidden="true"><img src="img/logo_lueur-480.webp" width="480" height="480" alt=""><img src="img/logo_bmt-480.webp" width="502" height="480" alt=""></div>`;
 /* bandeau d'ouverture : image en WebP (≈70 Ko, 30 Ko sur mobile au lieu de 250 Ko), animée par ui.js, avec le double médaillon */
 const BANDEAU = (img, contenu, court) => `<section class="ouverture${court ? " court" : ""}" style="--img:url(img/${img}-1280.webp);--img-m:url(img/${img}-768.webp)"><div class="fond"></div><div class="wrap">${DUO}<div class="corps">${contenu}</div></div></section>`;
 /* bande des deux organisations : les logos en très grand, avec leur nom */
 const PARTENAIRES = `<section class="bande partenaires" aria-labelledby="deux-orgs"><div class="wrap">
   <p class="eyebrow" id="deux-orgs">Un programme porté par deux organisations</p>
   <div class="paire">
-    <figure class="org"><img class="logo-xl" src="img/logo_bmt-480.webp" width="502" height="480" alt="Logo de BMT Green Academy" loading="lazy"><figcaption><b>BMT Green <em>Academy</em></b><span>École Internationale des Arts Thérapeutiques, du Leadership Social et des Métiers Verts</span></figcaption></figure>
-    <span class="croix" aria-hidden="true">×</span>
     <figure class="org"><img class="logo-xl" src="img/logo_lueur-480.webp" width="480" height="480" alt="Logo de l'ONG Lueur d'Espoir" loading="lazy"><figcaption><b>ONG Lueur d'<em>Espoir</em></b><span>Aidez-nous à nous aider</span></figcaption></figure>
+    <span class="croix" aria-hidden="true">×</span>
+    <figure class="org"><img class="logo-xl" src="img/logo_bmt-480.webp" width="502" height="480" alt="Logo de BMT Green Academy" loading="lazy"><figcaption><b>BMT Green <em>Academy</em></b><span>École Internationale des Arts Thérapeutiques, du Leadership Social et des Métiers Verts</span></figcaption></figure>
   </div>
   <p class="devise">Respect, dignité, leadership, paix.</p></div></section>`;
 const FOOT = `<footer><div class="wrap">
-  <div class="a-propos-pied"><div class="ronds"><img src="img/logo_bmt-160.webp" width="167" height="160" alt="BMT Green Academy" loading="lazy"><img src="img/logo_lueur-160.webp" width="160" height="160" alt="ONG Lueur d'Espoir" loading="lazy"></div><b>La Noblesse du Cœur</b>Respect, dignité, leadership, paix.<br>Programme d'éducation citoyenne, Côte d'Ivoire.</div>
+  <div class="a-propos-pied"><div class="ronds"><img src="img/logo_lueur-160.webp" width="160" height="160" alt="ONG Lueur d'Espoir" loading="lazy"><img src="img/logo_bmt-160.webp" width="167" height="160" alt="BMT Green Academy" loading="lazy"></div><b>La Noblesse du Cœur</b>Respect, dignité, leadership, paix.<br>Programme d'éducation citoyenne, Côte d'Ivoire.</div>
   <div><h4>Élèves et participants</h4><a href="commencer.html">Commencer : s'inscrire</a><a href="espace.html">Mon espace</a>${LIENS.academie ? `<a href="${LIENS.academie}" target="_blank" rel="noopener">Pôle formation BMT Green Academy</a>` : ""}${LIENS.ong ? `<a href="${LIENS.ong}"${cibleLien(LIENS.ong)}>ONG Lueur d'Espoir</a>` : ""}</div>
   <div><h4>L'équipe</h4><a href="equipe.html">Parcours du programme</a><a href="equipe.html#pdf">Fiches à imprimer</a><a href="liens.html">Tous les liens</a><a href="dashboard.html">Tableau de bord</a></div>
   <p class="partenaire">En partenariat avec l'Association des Arts-Thérapeutes, Coachs et Praticiens Holistiques de Côte d'Ivoire.</p></div></footer>`;
@@ -404,7 +404,7 @@ async function dessinerCertificat(cv, d) {
   if (d.nom) ecrire(d.nom, 1450, 694, 195, 1130, -0.012);                                    // le nom, en grand, sur la ligne
   if (d.numero) ecrire("N° " + d.numero, 1000, 1372, 52, 300, -0.01);                        // matricule, entre le logo BMT et la signature
   if (d.date) { g.textAlign = "left"; ecrire(d.date, 1850, 1342, 54, 430, -0.012); g.textAlign = "center"; }                                   // date, sur les pointillés de « Fait à Abidjan, le »
-  /* tampons signés de BMT Green Academy et de l'ONG Lueur d'Espoir : de la taille des logos, posés près de la signature.
+  /* tampons signés de l'ONG Lueur d'Espoir et de BMT Green Academy : de la taille des logos, posés près de la signature.
      « multiply » : l'encre bleue se pose sur le certificat comme un vrai tampon (le fond blanc du tampon disparaît). */
   const tamponner = (img, x, y, larg, angle) => { const h = larg * img.height / img.width; g.save(); g.globalCompositeOperation = "multiply"; g.translate(x, y); g.rotate(angle); g.drawImage(img, -larg / 2, -h / 2, larg, h); g.restore(); };
   tamponner(tBmt, 1290, 1420, 300, 0.1);

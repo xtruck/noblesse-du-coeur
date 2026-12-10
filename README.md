@@ -1,6 +1,6 @@
 # La Noblesse du Cœur — saisie en ligne
 
-Site de saisie des supports du programme « La Noblesse du Cœur » (BMT Green Academy × ONG Lueur d'Espoir).
+Site de saisie des supports du programme « La Noblesse du Cœur » (ONG Lueur d'Espoir × BMT Green Academy).
 
 - `index.html` : accueil, liens vers les formulaires et les fiches PDF.
 - `form.html?f=engagement|eval|ens|inc|suivi|rapport|pv|liste|eleve_inscr|ong|inscription` : formulaires (définis dans `forms.js`, un onglet chacun dans `backend/Code.gs`).

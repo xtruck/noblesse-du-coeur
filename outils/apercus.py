@@ -43,10 +43,10 @@ def ajuste(d, texte, nom, taille, largeur_max):
 
 im = fond(); d = ImageDraw.Draw(im)
 bmt, ong = logo("logo_bmt-480.webp", 215), logo("logo_lueur-480.webp", 215)
-x = 50; coller(im, bmt, x, 165); x += bmt.width + 26
+x = 50; coller(im, ong, x, 165); x += ong.width + 26
 d.line([(x, 185), (x, 365)], fill=OR, width=3); x += 26
-coller(im, ong, x, 165)
-gauche = x + ong.width + 55; dispo = W - 50 - gauche
+coller(im, bmt, x, 165)
+gauche = x + bmt.width + 55; dispo = W - 50 - gauche
 f1, t = ajuste(d, "La Noblesse du Cœur", "georgiab.ttf", 70, dispo)
 d.text((gauche, 130), "La Noblesse du Cœur", font=f1, fill=VERT)          # le nom en une seule couleur ; l'or est réservé à « L'art de la politesse »
 d.text((gauche, 130 + t + 16), "L'art de la politesse", font=police("georgiai.ttf", 34), fill=OR_TEXTE)
@@ -57,7 +57,7 @@ d.text((gauche, y + 22), "Programme éducatif de", font=fb, fill=ENCRE)
 d.text((gauche, y + 60), "sensibilisation citoyenne", font=fb, fill=ENCRE)
 d.text((gauche, y + 112), "Cours, auto-évaluations corrigées", font=police("georgia.ttf", 26), fill=ENCRE)
 d.text((gauche, y + 148), "et examens finaux, en ligne", font=police("georgia.ttf", 26), fill=ENCRE)
-centre(d, "BMT Green Academy  ×  ONG Lueur d'Espoir  ·  Côte d'Ivoire", police("georgiab.ttf", 31), H - 66, 0, W, CREME)
+centre(d, "ONG Lueur d'Espoir  ×  BMT Green Academy  ·  Côte d'Ivoire", police("georgiab.ttf", 31), H - 66, 0, W, CREME)
 im.save("img/apercu-accueil.jpg", "JPEG", quality=88, optimize=True, progressive=True)
 
 # ---------------- ONG : le logo de l'ONG ----------------

@@ -7,11 +7,11 @@ const fs = require('fs');
 const SITE = 'https://xtruck.github.io/noblesse-du-coeur/';   // adresse de base, avec « / » final
 const NOM = 'La Noblesse du Cœur';
 const DATE = new Date().toISOString().slice(0, 10);
-const VERSION_APERCU = '5';   // à augmenter quand on change l'image d'aperçu : WhatsApp et Facebook gardent les anciennes images en mémoire
+const VERSION_APERCU = '6';   // à augmenter quand on change l'image d'aperçu : WhatsApp et Facebook gardent les anciennes images en mémoire
 
-const ACCUEIL = { img: 'img/apercu-accueil.jpg', alt: 'La Noblesse du Cœur : logos de BMT Green Academy et de l\'ONG Lueur d\'Espoir' };
+const ACCUEIL = { img: 'img/apercu-accueil.jpg', alt: 'La Noblesse du Cœur : logos de l\'ONG Lueur d\'Espoir et de BMT Green Academy' };
 const ONG = { img: 'img/apercu-ong.jpg', alt: 'ONG Lueur d\'Espoir : logo et devise' };
-const D_ACCUEIL = 'L\'art de la politesse : cours, auto-évaluations corrigées et examen final, en ligne. Par BMT Green Academy et l\'ONG Lueur d\'Espoir.';
+const D_ACCUEIL = 'L\'art de la politesse : cours, auto-évaluations corrigées et examen final, en ligne. Par l\'ONG Lueur d\'Espoir et BMT Green Academy.';
 
 /* indexe = la page peut apparaître dans Google ; sinon « noindex » (parcours de l'élève, espace équipe, formulaires) */
 const PAGES = {
@@ -38,8 +38,8 @@ const donneesStructurees = () => JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', name: NOM, url: SITE, inLanguage: 'fr', description: D_ACCUEIL },
-    { '@type': 'EducationalOrganization', name: 'BMT Green Academy', logo: SITE + 'img/logo_bmt-480.webp', url: SITE },
     { '@type': 'NGO', name: 'ONG Lueur d\'Espoir', slogan: 'Aidez-nous à nous aider', logo: SITE + 'img/logo_lueur-480.webp', url: SITE + 'ong.html', telephone: '+225 01 01 73 68 12' },
+    { '@type': 'EducationalOrganization', name: 'BMT Green Academy', logo: SITE + 'img/logo_bmt-480.webp', url: SITE },
   ],
 });
 
