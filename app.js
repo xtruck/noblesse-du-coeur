@@ -692,6 +692,16 @@ addEventListener("appinstalled", () => document.querySelectorAll(".installer").f
 const INSTALLER = `<button type="button" class="btn sec installer" hidden>Installer l'application</button>`;
 function brancherInstaller() { document.querySelectorAll(".installer").forEach(b => { b.hidden = !inviteInstall; b.onclick = async () => { if (!inviteInstall) return; inviteInstall.prompt(); await inviteInstall.userChoice.catch(() => {}); inviteInstall = null; b.hidden = true; }; }); }
 
+/* ---------------- orienter avant de choisir : les trois étapes, puis élève ou participant ---------------- */
+const TROIS_ETAPES = () => `<ol class="pas">
+        <li style="--k:0">${etapeMed(12, 1)}<h3>Je m'inscris</h3><p>Élève : mon lycée, ma classe et mon nom. Participant : mon nom et ma ville. Une minute suffit.</p></li>
+        <li style="--k:1">${etapeMed(7, 2)}<h3>J'étudie, module par module</h3><p>Pour chaque module : le cours, puis son auto-évaluation avec la correction expliquée.</p></li>
+        <li style="--k:2">${etapeMed(11, 3)}<h3>Je passe les examens finaux</h3><p>Un examen à la fin de chaque axe, corrigé automatiquement. Je peux les repasser, et je reçois mon certificat après les deux.</p></li></ol>`;
+const AIDE_CHOIX = `<div class="aide-choix">
+  <div><h3>Choisis <em>élève</em> si…</h3><ul><li>tu es élève au Lycée Mamie Faitai de Bingerville ou au Lycée de Garçons Gnaléga Mémé Jérémie de Bingerville.</li><li>Prépare ton établissement, ta classe, ton nom et tes prénoms.</li></ul></div>
+  <div><h3>Choisis <em>participant(e)</em> si…</h3><ul><li>tu viens d'une ONG, d'une association ou d'une organisation, tu es enseignant(e) ou particulier, ou tu étudies dans un autre établissement.</li><li>Prépare ton nom, tes prénoms et ta ville.</li></ul></div>
+  <p class="aide-note">Les deux profils suivent le même programme La Noblesse du Cœur. Après ton inscription, la Dame de la Paix t'accueille en vidéo.</p></div>`;
+
 /* ---------------- accueil public ---------------- */
 /* Médaillon d'une étape de l'accueil : l'insigne (drapeau, pousse, certificat) avec son numéro ; repli sur le numéro seul si les insignes ne sont pas chargés. */
 const etapeMed = (k, n) => (window.UI && UI.insignes && UI.insignes[k]) ? `<span class="pas-med" aria-hidden="true">${UI.insignes[k]}<b>${n}</b></span>` : `<i>${n}</i>`;
@@ -702,16 +712,14 @@ function renderAccueil() {
     <h1>La Noblesse du Cœur</h1>
     <p class="sous-titre" style="--k:1">L'art de la politesse</p>
     <p class="lead" style="--k:2">${p ? `Content de te revoir, ${esc(nom)}. Retrouve ton parcours, tes auto-évaluations, tes examens et tes résultats.` : "<strong>Programme éducatif de sensibilisation citoyenne</strong> : cours, auto-évaluations corrigées et examens finaux, en ligne. Inscris-toi, suis l'Axe 1 et l'Axe 2 module par module, puis passe tes examens. Tout se fait sur téléphone, à ton rythme."}</p>
-    <div class="cta" style="--k:2">${p ? '<a class="btn or" href="espace.html">Entrer dans mon espace</a>' : '<a class="btn or" href="commencer.html">Commencer</a>'}<a class="btn clair" href="#parcours">Comment ça marche</a></div>`) + `
+    <div class="cta" style="--k:2">${p ? '<a class="btn or" href="espace.html">Entrer dans mon espace</a>' : '<a class="btn or" href="#parcours">Commencer</a>'}<a class="btn clair" href="#parcours">Comment ça marche</a></div>`) + `
   <main id="contenu" tabindex="-1">${DEMO() ? `<div class="wrap">${DEMO()}</div>` : ""}
-    <section class="bande" id="commencer"><div class="wrap"><div class="etape-tete"><div><h2>${p ? "Ton <em>espace</em>" : "Qui <em>es-tu</em> ?"}</h2><p>${p ? "Tu es déjà inscrit(e) sur cet appareil." : "Choisis ton profil : le site te montrera uniquement ce qui te concerne."}</p></div></div>
-      ${p ? `<div class="actions"><a class="btn" href="espace.html">Entrer dans mon espace</a><a class="btn sec" href="commencer.html">Ce n'est pas moi</a>${INSTALLER}</div>` : CARTES_PROFIL}</div></section>
-    <section class="bande sable" id="parcours"><div class="wrap"><div class="etape-tete"><div><h2>Ton parcours en <em>trois étapes</em></h2><p>Simple, rapide, et tes résultats arrivent directement à l'équipe du programme.</p></div></div>
-      <ol class="pas">
-        <li style="--k:0">${etapeMed(12, 1)}<h3>Je m'inscris</h3><p>J'indique mon école, ma classe et mon nom : une minute suffit.</p></li>
-        <li style="--k:1">${etapeMed(7, 2)}<h3>J'étudie, module par module</h3><p>Pour chaque module : le cours, puis son auto-évaluation avec la correction expliquée.</p></li>
-        <li style="--k:2">${etapeMed(11, 3)}<h3>Je passe les examens finaux</h3><p>Un examen à la fin de chaque axe, corrigé automatiquement. Je peux les repasser, et je reçois mon certificat après les deux.</p></li></ol>
-      <div class="actions" style="justify-content:center">${INSTALLER}</div></div></section>
+    ${p ? "" : `<section class="bande sable" id="parcours"><div class="wrap"><div class="etape-tete"><div><h2>Ton parcours en <em>trois étapes</em></h2><p>Lis ceci d'abord : tu choisiras ton profil juste après.</p></div></div>
+      ${TROIS_ETAPES()}</div></section>`}
+    <section class="bande" id="commencer"><div class="wrap"><div class="etape-tete"><div><h2>${p ? "Ton <em>espace</em>" : "Élève ou <em>participant</em> ?"}</h2><p>${p ? "Tu es déjà inscrit(e) sur cet appareil." : "Regarde ce qui te correspond, puis choisis ton profil."}</p></div></div>
+      ${p ? `<div class="actions"><a class="btn" href="espace.html">Entrer dans mon espace</a><a class="btn sec" href="commencer.html">Ce n'est pas moi</a>${INSTALLER}</div>` : AIDE_CHOIX + CARTES_PROFIL + `<div class="actions" style="justify-content:center">${INSTALLER}</div>`}</div></section>
+    ${p ? `<section class="bande sable" id="parcours"><div class="wrap"><div class="etape-tete"><div><h2>Ton parcours en <em>trois étapes</em></h2></div></div>
+      ${TROIS_ETAPES()}</div></section>` : ""}
     <section class="bande" id="asynchrone"><div class="wrap"><div class="etape-tete"><div><h2>Une formation <em>asynchrone</em></h2><p>Tu avances à ton rythme, où que tu sois.</p></div></div>
       <div class="pas">
         <div class="pas-i" style="--k:0"><h3>Pas d'horaire imposé</h3><p>Les supports sont disponibles dès l'inscription. Tu les lis et tu t'exerces quand tu veux, sur téléphone.</p></div>
@@ -733,7 +741,7 @@ function renderCommencer() {
   app().innerHTML = header() + BANDEAU("plateau", `<span class="eyebrow" style="--k:0">Étape 1 sur 2</span><h1>Qui <em>es-tu</em> ?</h1><p class="lead" style="--k:1">Choisis ton profil. Le site te montrera ensuite uniquement les cours, les auto-évaluations et les examens qui te concernent.</p>`, true) + `
   <main class="wrap" id="contenu" tabindex="-1">
     ${p ? `<div class="ok" style="margin-top:28px"><b>Tu es inscrit(e) sur cet appareil : ${esc(prenomDe(p))}.</b> <a href="espace.html">Aller à mon espace</a>. Pour inscrire quelqu'un d'autre, choisis un profil ci-dessous.</div>` : ""}
-    <div style="margin:28px 0 8px">${CARTES_PROFIL}</div></main>` + FOOT;
+    <h2 style="margin-top:32px">Ton parcours en <em>trois étapes</em></h2>${TROIS_ETAPES()}<h2 style="margin-top:32px">Élève ou <em>participant</em> ?</h2>${AIDE_CHOIX}<div style="margin:0 0 8px">${CARTES_PROFIL}</div></main>` + FOOT;
   UIok();
 }
 
@@ -746,11 +754,15 @@ function bienvenue(form, type, data, res) {
     <p class="eyebrow">${res.demo ? "Mode démonstration : non enregistré" : "Inscription enregistrée"}</p>
     <h2 tabindex="-1" id="merci">Bienvenue, <em>${esc(nom)}</em> !</h2>
     <p class="lead-b">${type === "eleve" ? "Ton espace est prêt : l'Axe 1, l'Axe 2 et leurs examens finaux, à La Noblesse du Cœur." : "Ton espace est prêt : retrouve ici les évaluations de ta formation."}</p>
+    <figure class="video-accueil"><video id="v-bienvenue" controls playsinline preload="auto" poster="video/bienvenue.jpg" aria-label="Mot de bienvenue de la Dame de la Paix"><source src="video/bienvenue.mp4" type="video/mp4"></video>
+      <figcaption>Le mot de bienvenue de la Dame de la Paix</figcaption></figure>
     ${res.numero ? `<p class="idu-carte">Ton matricule<b>${esc(res.numero)}</b><small>C'est le numéro de ton certificat et ton identifiant pour accéder aux autres formations de BMT Green Academy. Garde-le précieusement.</small></p>` : ""}
     <div class="actions" style="justify-content:center"><a class="btn or" href="espace.html">Entrer dans mon espace</a></div></div>`;
   jauge(1); const pc = $("#pc"); if (pc) pc.textContent = "100 %";
   scrollTo({ top: 0, behavior: UI_REDUIT() ? "auto" : "smooth" });
   const m = $("#merci"); if (m) m.focus({ preventScroll: true });
+  // La personne vient de toucher le site : le son est en général autorisé. Sinon la vidéo démarre muette, le son se remet depuis le lecteur.
+  const v = $("#v-bienvenue"); if (v) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
 }
 
 /* ---------------- aides communes aux quiz et à « Mon espace » ---------------- */

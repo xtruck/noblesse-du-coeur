@@ -1057,3 +1057,15 @@ body.cel-ouvert{overflow:hidden}
 @keyframes etape-entre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.axe-etapes::before{left:37px}.axe-etapes>.partie-t{padding-left:60px}}
 @media (prefers-reduced-motion:reduce){.etape-axe.courant .num-axe::after{animation:none;opacity:0}.axe-etapes>li{animation:none}}
+
+/* orientation avant le choix du profil, et vidéo de bienvenue après l'inscription */
+.aide-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.aide-choix>div{padding:20px 22px;border-radius:var(--r);background:var(--vert-pale)}
+.aide-choix h3{font:400 22px/1.2 var(--serif);color:var(--vert);margin:0 0 8px}
+.aide-choix h3 em{color:var(--or-texte)}
+.aide-choix ul{margin:0;padding-left:18px}
+.aide-choix li{margin:6px 0}
+.aide-note{grid-column:1/-1;margin:0;text-align:center;color:var(--gris)}
+.video-accueil{margin:18px auto}
+.video-accueil video{display:block;margin:0 auto;height:min(58vh,640px);max-width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:14px;background:#000}
+.video-accueil figcaption{margin-top:8px;color:var(--gris);font-size:14px}
