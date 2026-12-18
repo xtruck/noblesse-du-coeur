@@ -521,6 +521,8 @@ async function certificatEleve() {
   app().innerHTML = `<div class="noprint">${header()}</div>
     <main class="wrap fete" id="contenu" tabindex="-1"><h1 class="fete-titre">Félicitations, <em>${esc(r.prenom || r.nom)}</em> !</h1><p class="fete-sous">Tu es désormais Ambassadeur de la paix, de la fraternité et de la dignité.</p>
       <div class="scene-cert"><div class="cert"><canvas id="cv" role="img" aria-label="Ton certificat d'Ambassadeur, au nom de ${esc(nom)}"></canvas></div></div>
+      <figure class="badge-prix noprint"><img src="img/badge-ambassadeur-junior.webp" width="720" height="720" alt="Badge Ambassadeur junior de la fraternité, de la paix et de la dignité" loading="lazy">
+        <figcaption><b>Ambassadeur junior</b><a class="btn sec petit" href="img/badge-ambassadeur-junior.webp" download="badge-ambassadeur-junior.webp">Télécharger mon badge</a></figcaption></figure>
       <div class="fete-fin noprint"><p class="mot-fin">Chaque geste de respect fait grandir la paix autour de toi. Garde ce cœur noble : le monde a besoin de lui.</p>
         ${BOUTONS_CERT}<div class="actions"><a class="btn sec" href="espace.html">Retour à mon espace</a></div></div></main><div class="noprint">${FOOT}</div>`;
   UIok();

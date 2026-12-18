@@ -50,6 +50,8 @@
     + '<radialGradient id="gmFace" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#fffdf5"/><stop offset=".7" stop-color="#f1e6c6"/><stop offset="1" stop-color="#d8c284"/></radialGradient></defs></svg>');
   const MEDAILLONS = INSIGNES.map(v => { const corps = v.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
     return `<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="url(#gmOr)"/><circle cx="32" cy="32" r="25.5" fill="url(#gmBord)"/><circle cx="32" cy="32" r="23.5" fill="url(#gmFace)"/><circle cx="32" cy="32" r="23.5" fill="none" stroke="#7a520f" stroke-opacity=".35" stroke-width=".8"/><g transform="translate(14 14.5) scale(1.5)">${corps}</g><path d="M11.5 26a22 22 0 0 1 41 0c-9-6-32-6-41 0z" fill="#fff" fill-opacity=".42"/></svg>`; });
+  /* Insigne « Ambassadeur » (n° 10) : le badge officiel Ambassadeur junior de BMT Green Academy remplace le dessin. */
+  MEDAILLONS[10] = `<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><image href="img/badge-ambassadeur-junior.webp" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid slice"/></svg>`;
   /* Célébration d'un insigne gagné : plein écran, UNE animation propre à chaque insigne (15) + une gerbe de particules assortie.
      celebrer([[indice, titre, texte], …]) ; plusieurs insignes à la suite. Échap ou le bouton ferment. Mouvement réduit : l'insigne apparaît sans animation. */
   const GERBES = [   // [couleurs, mode (rayon | monte | chute), forme (rond | rect | losange)]
